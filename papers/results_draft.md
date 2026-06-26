@@ -276,21 +276,72 @@ Il threshold è una scelta operativa, non un contributo scientifico. Per applica
 
 ---
 
-## 9. TODO per il paper
+## 9. Completezza vs energia bolometrica (Ebol_max)
+
+Ebol_max disponibile per 139/156 (89%) delle stelle flaring nel test set (dopo conversione da stringa a float; unità: 10⁻⁷ J).
+
+### Risultati
+
+| Bin (10⁻⁷ J)        | TP  | N   | Recall    |
+| ------------------- | --- | --- | --------- |
+| 1.1×10³² – 6.1×10³² | 2   | 5   | 0.400     |
+| 6.1×10³² – 3.3×10³³ | 14  | 26  | 0.538     |
+| 3.3×10³³ – 1.8×10³⁴ | 39  | 56  | 0.696     |
+| 1.8×10³⁴ – 9.6×10³⁴ | 10  | 26  | **0.385** |
+| 9.6×10³⁴ – 5.2×10³⁵ | 13  | 22  | 0.591     |
+| 5.2×10³⁵ – 2.8×10³⁶ | 3   | 4   | 0.750     |
+
+- Spearman Ebol vs detected: r = −0.104, **p = 0.22 (non significativo)**
+- Mann-Whitney TP > FN: p = 0.89 (non significativo)
+- Mediana Ebol TP: 7.8×10³³ vs FN: **1.7×10³⁴** (i FN hanno energia maggiore!)
+
+### Interpretazione
+
+**Ebol_max non predice la completezza.** La tendenza è addirittura inversa (r<0): le stelle con flare più energetici _tendono_ ad essere perse più spesso. Il pattern non è monotono: la completezza scende nel bin 1.8–9.6×10³⁴ e rimbalza sui grandi flare (pochi casi, n=4).
+
+La spiegazione è che Ebol è l'energia del singolo flare più energetico, ma dipende dalla distanza, dalla temperatura del flare e dalla copertura stellare — non è un proxy diretto della morfologia nella curva di luce normalizzata. Amp_max (ampiezza relativa nel flusso normalizzato) è il predittore fisicamente corretto per un classificatore che lavora su lightcurve normalizzate.
+
+**Implicazione:** per la completeness function, usare Amp_max e Nfl — non Ebol_max.
+
+---
+
+## 10. Stabilità su 5 seed
+
+Refitting del modello RF su 5 split indipendenti (stesso dataset, stesso MiniRocket transform pre-calcolato, seed variabile nella divisione train/test):
+
+| Seed           | Precision         | Recall            | F1                | ROC-AUC           | PR-AUC            |
+| -------------- | ----------------- | ----------------- | ----------------- | ----------------- | ----------------- |
+| 42             | 0.959             | 0.596             | 0.735             | 0.922             | 0.869             |
+| 7              | 0.848             | 0.571             | 0.682             | 0.922             | 0.818             |
+| 123            | 0.844             | 0.519             | 0.643             | 0.916             | 0.801             |
+| 999            | 0.925             | 0.551             | 0.691             | 0.921             | 0.833             |
+| 2024           | 0.885             | 0.545             | 0.675             | 0.921             | 0.824             |
+| **mean ± std** | **0.892 ± 0.050** | **0.556 ± 0.029** | **0.685 ± 0.033** | **0.920 ± 0.003** | **0.829 ± 0.025** |
+
+### Interpretazione
+
+- **ROC-AUC (0.920 ± 0.003):** estremamente stabile — il ranking del modello è robusto allo split.
+- **PR-AUC (0.829 ± 0.025):** stabile, variabilità moderata dovuta alla composizione delle classi nel test set.
+- **F1 (0.685 ± 0.033):** variabilità accettabile; il seed=42 era il migliore (F1=0.735).
+- Il seed=42 era ottimisticamente favorevole per precision (0.959). Le metriche da riportare nel paper sono le **medie**: precision=0.892, recall=0.556, F1=0.685, ROC-AUC=0.920, PR-AUC=0.829.
+
+---
+
+## 11. TODO per il paper
 
 ### Analisi da fare
 
-- [x] ~~Analisi parziale: partial correlation Amp_max vs detected controllando per Nfl~~ → sostituita da regressione logistica (§7c), più potente
-- [ ] Completezza vs Ebol_max (energia bolometrica) — più fisico di Amp_max, ma solo ~40% delle stelle ha Ebol nel catalogo
-- [ ] Stabilità: mean±std su 5 seed (o 5-fold CV stratificato) per le metriche in-dist
+- [x] ~~Analisi parziale: partial correlation Amp_max vs detected controllando per Nfl~~ → sostituita da regressione logistica (§7c)
+- [x] ~~Completezza vs Ebol_max~~ → fatta (§9): non predice la completezza, Amp_max e Nfl rimangono le feature fisicamente rilevanti
+- [x] ~~Stabilità: mean±std su 5 seed~~ → fatta (§10): ROC-AUC=0.920±0.003, PR-AUC=0.829±0.025
 - [ ] Test cross-sector: trainare S1+S2, testare settore nuovo via FITS (`preprocess.from_fits_dir`)
 - [ ] Confronto diretto con Günther et al. (P90/R68 sui loro stessi dati)
 
 ### Figure
 
-- [ ] **Fig. 1** — Overlay completezza: recall vs Amp_max, in-dist vs OOD (mostra visivamente la sistematica)
-- [ ] **Fig. 2** — PR curve in-dist vs OOD — impatto PDC_NOIP sulle metriche globali
-- [ ] **Fig. 3** — 2D completeness map: C(Amp_max, Nfl) — heatmap recall per bin 2D (Fig. chiave per il paper)
+- [x] ~~**Fig. 1**~~ → `papers/fig1_completeness_overlay.png` — Overlay recall vs Amp_max, in-dist vs OOD
+- [x] ~~**Fig. 2**~~ → `papers/fig2_pr_curves.png` — PR curve in-dist vs OOD
+- [x] ~~**Fig. 3**~~ → `papers/fig3_completeness_heatmap.png` — 2D heatmap C(Amp_max, Nfl)
 
 ### Framing consolidato per il paper (post-advisor)
 
