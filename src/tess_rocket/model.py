@@ -35,8 +35,7 @@ def fit(
     transform, classifier = build_pipeline(n_kernels, seed)
 
     X_3d = X_train[:, np.newaxis, :]  # (n, 1, t) for aeon
-    transform.fit(X_3d)
-    X_feat = transform.transform(X_3d)
+    X_feat = transform.fit_transform(X_3d)  # single pass: faster than fit + transform
     classifier.fit(X_feat, y_train)
 
     return transform, classifier

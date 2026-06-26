@@ -13,6 +13,7 @@ dependencies = [
     "seaborn>=0.13",
     "jupyterlab>=4.0",
     "pyarrow>=16.0",
+    "orjson>=3.11.9",
 ]
 
 [project.optional-dependencies]
