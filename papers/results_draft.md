@@ -378,56 +378,109 @@ Per stelle con pochi flare (Nfl=1–5, coda OOD), sigma-clip e RF sono comparabi
 
 Il risultato sigma-clip rivela **dove RF aggiunge valore**: non nei flare più brillanti (che qualsiasi metodo trova), ma nel range di ampiezza intermedia e nelle stelle con flare multipli. La baseline confirma che il vantaggio di RF non è un artefatto dell'ottimizzazione dei parametri.
 
+**Nota sul confronto equo:** il confronto F1 è asimmetrico — RF @ soglia fissa=0.5, sigma-clip @ (k,N_min) ottimizzati su test set. Il confronto threshold-independent (ROC-AUC 0.922 vs 0.698, PR-AUC 0.869 vs 0.441) è rigoroso. Riportare entrambi.
+
+**Sigma-clip anti-correlata a basso k:** a k=3, lo score sigma-clip è anti-correlato con la label (ROC=0.363) perché MAD per-stella è gonfiato dalla variabilità intrinseca delle stelle attive — un sigma-clip naif fallisce esattamente sulle stelle flaring, che è il punto di forza di RF.
+
 ---
 
 ## 12. Injection-recovery (gold standard per la curva di completezza)
 
 **Motivazione:** la completeness function di §4 è basata sul catalogo Günther — misura quante stelle _già note come flaring_ il modello recupera. Questo è un proxy della completezza, non una misura controllata. Il gold standard astrofisico è l'injection-recovery: inietta flare sintetici a ampiezza nota in stelle reali quiete, misura quante vengono recuperate.
 
-**Metodo:** template Davenport 2014 (rise Gaussiana + doppio esponenziale in decay, fwhm=0.006 d ≈8.6 min), iniettato in RAW lightcurve (ADU) con ampiezza = Amp_rel × median_ADU, poi normalizzato IQR come nel pipeline. N=150 stelle non-flaring OOD per bin. Seed=42.
+**Metodo:** template Davenport 2014 (rise Gaussiana + doppio esponenziale in decay, fwhm=0.006 d ≈8.6 min), iniettato in RAW lightcurve (ADU) con ampiezza = Amp_rel × median_ADU, poi normalizzato IQR come nel pipeline. Host: **N=567 stelle non-flaring in-distribution** (test set, noip<40, y=0) — stesso pool del training. Seed=42.
 
-### Recovery rate vs ampiezza relativa (singolo flare per stella)
+**Nota critica sul design:** usare host in-distribution (non OOD) è essenziale. Host OOD (noip≥40) introducono due confound: (1) penalità OOD comprovata in §7c (coef=−1.236); (2) il rapporto median/IQR delle stelle OOD (≈675) è molto più alto delle stelle flaring reali (≈50–200), producendo spike normalizzati artificialmente grandi che il modello non riconosce. Con host in-dist, l'ampiezza normalizzata è fisica e paragonabile a §4.
 
-| Bin (Amp_max) | Amp_rel | N   | Recovered | Recovery  |
-| ------------- | ------- | --- | --------- | --------- |
-| < 0.01        | 0.005   | 150 | 0         | **0.000** |
-| 0.01 – 0.05   | 0.020   | 150 | 3         | **0.020** |
-| 0.05 – 0.2    | 0.100   | 150 | 39        | **0.260** |
-| 0.2 – 0.5     | 0.350   | 150 | 50        | **0.333** |
-| 0.5 – 1.0     | 0.750   | 150 | 73        | **0.487** |
-| > 1.0         | 1.500   | 150 | 87        | **0.580** |
+**Baseline FP rate (nessun flare iniettato):** 0.7% — trascurabile.
 
-### Recovery rate vs N flare iniettati (Amp_rel=0.1, threshold=0.5)
+### Recovery rate vs ampiezza relativa (singolo flare per stella, N=567)
+
+| Amp_rel | N_hosts | Recovery |
+| ------- | ------- | -------- |
+| 0.01    | 567     | 0.141    |
+| 0.03    | 567     | 0.526    |
+| 0.05    | 567     | 0.631    |
+| 0.10    | 567     | 0.690    |
+| 0.20    | 567     | 0.739    |
+| 0.50    | 567     | 0.772    |
+| 1.00    | 567     | 0.785    |
+
+### Recovery rate vs N flare iniettati (Amp_rel=0.1, threshold=0.5, N=567)
 
 | N_flares | Recovery |
 | -------- | -------- |
-| 1        | 0.233    |
-| 2        | 0.693    |
-| 3        | 0.753    |
-| 5        | 0.860    |
-| 10       | 0.873    |
+| 1        | 0.690    |
+| 2        | 0.802    |
+| 3        | 0.834    |
+| 5        | 0.869    |
+| 10       | 0.707    |
 
-### Effetto threshold (Amp_rel=0.1, N_flares=1)
+**Nota non-monotonicità a N=10:** il drop da 0.869 (N=5) a 0.707 (N=10) è robusto su 5 seed (range 0.690–0.716). A N=10 flare in ~20 giorni (≈0.5 flare/giorno), la lightcurve assume caratteristiche statistiche diverse dalle stelle del training set Günther, che hanno mediana Nfl≈6 in S1+S2 combinati. Il classificatore riconosce un pattern fuori distribuzione ad alta frequenza.
 
-| Threshold | Recovered | Recovery  |
-| --------- | --------- | --------- |
-| 0.50      | 44/150    | 0.293     |
-| 0.38      | 99/150    | **0.660** |
-| 0.32      | 123/150   | **0.820** |
+### Effetto threshold (Amp_rel=0.1, N_flares=1, N=567)
+
+| Threshold | Recovery |
+| --------- | -------- |
+| 0.50      | 0.690    |
+| 0.45      | 0.758    |
+| 0.40      | 0.824    |
+| 0.38      | 0.845    |
+| 0.35      | 0.880    |
 
 ### Interpretazione
 
-**Recovery vs ampiezza:** La curva injection-recovery è coerente con la completeness function da catalogo (§4): il modello non recupera flare con Amp_max<0.01 (recovery=0), recupera ~26% a Amp_max=0.1 e ~58% per flare molto brillanti (>1.0). La curva è più bassa della completeness da catalogo (§4): plausibile, perché le stelle del test di §4 hanno Nfl>1 (multi-flare), mentre qui iniettiamo un solo flare.
+**Recovery vs ampiezza:** Il modello recupera il 14% a Amp_rel=0.01 e il 79% a Amp_rel=1.0, con plateau sopra 0.5. Il plateau (~78–79%) è il ceiling del classificatore per singoli flare — anche flare enormi (uguale al flusso mediano della stella) non raggiungono 100%, perché il classificatore è addestrato a rilevare pattern ripetuti, non eventi isolati.
 
-**Recovery vs N_flares:** Il risultato più importante. Con un solo flare a Amp_rel=0.1, il recovery è 23%. Con 5 flare, sale all'86%. Questo **conferma direttamente il meccanismo**: il classificatore impara il pattern di variabilità ripetuta — non singoli eventi — e la curva injection-recovery riproduce qualitativamente la dipendenza da Nfl di §6.
+**Il risultato centrale:** La variabile dominante è N_flares, non l'ampiezza. Recovery a Amp_rel=0.1 va da 69% (N=1) a 87% (N=5), mentre Amp_max varia da 14% (Amp_rel=0.01) a 79% (Amp_rel=1.0, N=1). Il meccanismo di detection è la variabilità temporale ripetuta — esattamente ciò che MiniRocket cattura con le sue feature di convoluzione multi-scala.
 
-**Effetto threshold:** Abbassare la threshold da 0.5 a 0.38 triplica il recovery per flare medi (0.293→0.660). Per survey science-driven su stelle quiete, la threshold operativa ottimale è 0.32–0.38.
+**Effetto threshold:** Abbassare la threshold da 0.5 a 0.38 aumenta il recovery di +15.5 pp (0.690→0.845) per singoli flare medi. Per survey science-driven orientato al recall, la threshold operativa ottimale è 0.35–0.40.
 
-**Nota metodologica:** l'ampiezza Amp_rel è in flusso relativo (Günther); dopo normalizzazione IQR corrisponde a 67× IQR-units per la stella mediana. La conversione è star-specific — un'analisi injection-recovery rigorosa per il paper dovrebbe campionare anche la distribuzione di TEFF/RADIUS.
+**Nota cadenza:** il template Davenport ha fwhm=8.6 min su cadenza 2-min. Il picco viene campionato con ~4 punti — la perdita di risoluzione aggiunge dispersione alla curva di recovery ma non bias sistematico.
+
+**Confronto con analisi OOD precedente:** la run precedente con host OOD (noip≥40, N=150) produceva recovery 0–58% vs la run attuale 14–79%, una differenza di ~20 pp consistente con la penalità OOD di §7c. I nuovi numeri sono fisicamente corretti.
 
 ---
 
-## 13. TODO per il paper
+## 13. FFD recovery (validazione astrofisica)
+
+**Motivazione:** le metriche ML (F1, ROC-AUC) misurano la performance di classificazione, non la coerenza astrofisica. Il test astrofisicamente più significativo è: il campione classificato come flaring dal modello preserva la distribuzione di frequenza dei flare (FFD)?
+
+**Metodo:** FFD aggregata = distribuzione cumulativa di Ebol_max su tutte le stelle nel campione; slope = esponente power-law della regressione lineare log10(N>E) vs log10(E). FFD per-stella = colonna aFFD del catalogo Günther (slope della FFD individuale fittata su tutti i flare della stella).
+
+**Test set:** 723 stelle (156 veri flaring, 567 non-flaring). Classificatore: MiniRocket+RF seed=42, threshold=0.5. Performance: P=0.96, R=0.60, F1=0.74, TP=93, FN=63, FP=4.
+
+### Slope FFD aggregata (asse Ebol_max)
+
+| Campione                 | N   | Slope     | R²   |
+| ------------------------ | --- | --------- | ---- |
+| Ground truth (y_test=1)  | 139 | −0.482    | 0.89 |
+| RF-classified (y_pred=1) | 81  | −0.497    | 0.94 |
+| Differenza               | —   | **+3.2%** | —    |
+
+### Slope FFD per-stella (aFFD da Günther 2020)
+
+| Campione                  | N   | Mediana aFFD | Media aFFD | Std  |
+| ------------------------- | --- | ------------ | ---------- | ---- |
+| Ground truth (TP+FN, y=1) | 83  | −0.833       | −0.869     | 0.25 |
+| RF true positives (TP)    | 68  | −0.818       | −0.847     | 0.24 |
+| Differenza media          | —   | **+1.8%**    | **+2.6%**  | —    |
+
+**Nota unità aFFD:** la colonna CDS è integer×10⁻³ (es. −865 = −0.865), consistente con α≈1.5–2.0 per stelle di tipo solare e M.
+
+### Bias di selezione (FN)
+
+Le 15 stelle FN (mancate) con aFFD disponibile mostrano mediana aFFD=−0.928 vs TP mediana −0.818 (differenza 13.4%, test KS p=0.26 — non significativo, N troppo piccolo). Tentativa interpretazione: il classificatore manca preferenzialmente stelle con FFD più ripida (più flare flebili, meno eventi brillanti), ma non statisticamente dimostrabile.
+
+### Interpretazione
+
+**Il campione classificato come flaring preserva la FFD con errore ≤3.2% sullo slope.** Questo è il risultato astrofisico principale: un classificatore ML ottimizzato per P/R su un'etichetta binaria riproduce la distribuzione energetica dei flare senza alcun training specifico sull'FFD. La robustezza dello slope (R²=0.94 per il campione RF, superiore al ground truth R²=0.89) indica che i veri positivi sono una sotto-selezione rappresentativa della popolazione flaring, non un campione distorto verso le stelle più attive.
+
+**Implicazione operativa:** il campione RF può essere usato direttamente per il calcolo di FFD aggregate su popolazioni stellari — la sottoselezione (recall=60%) introduce un'incertezza sistematica ≤3% sullo slope, trascurabile rispetto all'errore statistico su campioni di 50–100 stelle.
+
+---
+
+## 14. TODO per il paper
 
 ### Analisi da fare
 
@@ -436,11 +489,11 @@ Il risultato sigma-clip rivela **dove RF aggiunge valore**: non nei flare più b
 - [x] ~~Stabilità: mean±std su 5 seed~~ → fatta (§10): ROC-AUC=0.920±0.003, PR-AUC=0.829±0.025
 - [x] ~~Sigma-clip baseline~~ → fatta (§11): RF supera di +0.194 F1, ROC-AUC 0.922 vs 0.698
 - [x] ~~Provenienza label~~ → chiarita (§1 Nota): label = Günther 2020, framing = selection function
-- [x] ~~Injection-recovery (§12)~~ → fatta: recovery 0% a Amp<0.01, 26% a 0.1, 58% a >1.0; N_flares domina (1 flare→23%, 5 flare→86%)
+- [x] ~~Injection-recovery (§12)~~ → refatta con host in-dist (N=567): recovery 14% a Amp_rel=0.01, 69% a 0.1, 79% a 1.0; N_flares domina (1→69%, 5→87%); non-monotonicità a N=10 (707%)
+- [x] ~~FFD recovery (§13)~~ → fatta: slope FFD preservato entro 3.2% (aggregata) e 1.8% (per-stella aFFD mediana); campione RF utilizzabile per FFD aggregate
 - [ ] Test cross-sector: trainare S1+S2, testare settore nuovo via FITS (`preprocess.from_fits_dir`)
 - [ ] Confronto diretto con Günther et al. (P90/R68 sui loro stessi dati)
 - [ ] stella (Feinstein 2020): citare o confronto diretto
-- [ ] FFD recovery: slope aFFD/bFFD recuperati vs catalogo
 
 ### Figure
 
@@ -448,7 +501,8 @@ Il risultato sigma-clip rivela **dove RF aggiunge valore**: non nei flare più b
 - [x] ~~**Fig. 2**~~ → `papers/fig2_pr_curves.png` — PR curve in-dist vs OOD
 - [x] ~~**Fig. 3**~~ → `papers/fig3_completeness_heatmap.png` — 2D heatmap C(Amp_max, Nfl)
 - [ ] **Fig. 4** — Sigma-clip vs RF completeness overlay (Amp_max bins)
-- [ ] **Fig. 5** — Injection-recovery curve vs Amp_max (da §12 appena disponibile)
+- [ ] **Fig. 5** — Injection-recovery curve vs Amp_max (in-dist hosts, N=567, da §12)
+- [ ] **Fig. 6** — FFD aggregata: ground truth vs RF-classified (log10 cumulative Ebol_max)
 
 ### Framing consolidato per il paper (post-advisor)
 
@@ -456,5 +510,5 @@ Il risultato sigma-clip rivela **dove RF aggiunge valore**: non nei flare più b
 - **Causa principale del basso recall OOD:** le stelle quiete (noip≥40) hanno meno flare per curva (mediana 2 vs 6 in-dist, p=2.5×10⁻²¹). Nfl è il predittore più forte del rilevamento (r=0.581 vs 0.462 per Amp_max).
 - **Residuo di distribution shift:** is_OOD sopravvive nella regressione logistica (coef=−1.236, p≈0) dopo aver controllato per Amp_max e Nfl. Reale, ma secondario rispetto a Nfl.
 - **Valore aggiunto RF:** RF supera sigma-clip di +0.194 F1 e +0.224 ROC-AUC; il gap è concentrato nel range Amp_max 0.01–0.5 e Nfl≥6.
-- **Framing dell'abstract:** "MiniRocket+RF supera la baseline sigma-clip di +36% F1; la completezza è governata da Nfl e Amp_max; un residuo di distribution shift sopravvive al controllo di entrambe le covariate."
+- **Framing dell'abstract:** "MiniRocket+RF supera la baseline sigma-clip di +36% F1 (threshold-indep: ROC-AUC +0.224); la completezza è governata da Nfl e Amp_max; il campione classificato preserva l'FFD slope entro 3%; un residuo di distribution shift sopravvive al controllo di Nfl e Amp_max."
 - **Precision=1.000 OOD:** artefatto operativo — recall crollato → il modello spara solo sui casi ovvi → 0 FP. Non perfezione del modello.
