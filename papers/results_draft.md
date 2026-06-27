@@ -652,9 +652,9 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 - [x] ~~**Fig. 1**~~ → `papers/fig1_completeness_overlay.png` — Overlay recall vs Amp_max, in-dist vs OOD
 - [x] ~~**Fig. 2**~~ → `papers/fig2_pr_curves.png` — PR curve in-dist vs OOD
 - [x] ~~**Fig. 3**~~ → `papers/fig3_completeness_heatmap.png` — 2D heatmap C(Amp_max, Nfl)
-- [ ] **Fig. 4** — Sigma-clip vs RF completeness overlay (Amp_max bins)
-- [ ] **Fig. 5** — Injection-recovery curve vs Amp_max (in-dist hosts, N=567, da §12)
-- [ ] **Fig. 6** — FFD aggregata: ground truth vs RF-classified (log10 cumulative Ebol_max)
+- [x] ~~**Fig. 4**~~ → `papers/fig4_sigma_clip_vs_rf.png` — Sigma-clip vs RF completeness overlay (Amp_max bins)
+- [x] ~~**Fig. 5**~~ → `papers/fig5_injection_recovery.png` — Injection-recovery curve: (a) vs Amp_rel, (b) vs N_flares
+- [x] ~~**Fig. 6**~~ → `papers/fig6_ffd_recovery.png` — FFD aggregata log-log: ground truth vs RF-classified
 
 ### Framing consolidato per il paper (post-advisor)
 
@@ -673,22 +673,19 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 
 ### Cleanup immediato (post run S29)
 
-- [ ] `rm data/processed/sector29_cross_X.npy` — lightcurve S29 (~32 MB), riproducibile
-- [ ] `rm data/processed/sector29_cross_checkpoint.npz` — checkpoint run terminato
-- [ ] `rm data/processed/s29_cross_run.log` — log run terminato
-- [ ] `rm data/processed/sector1_X.npy` (281 MB) — riproducibile da `data/raw/flaire_train_tess_sector1.json` in ~30s
-- [ ] `rm data/processed/sector2_X.npy` (295 MB) — idem
-- [ ] `rm data/processed/sector1_noip40_X.npy` (115 MB) — sottoinsieme dei raw, riproducibile
-- [ ] `rm data/processed/sector2_noip40_X.npy` (124 MB) — idem
-- [ ] Valutare `models/minirocket_RF_cross_sector.joblib` (16 MB) — tenerlo solo se S29 dà risultati pubblicabili
+- [x] ~~`sector*_X.npy` (S1, S2, noip40 variants)~~ → già eliminati (~815 MB totali)
+- [x] ~~`ood_noip40plus_X_feat.npy`~~ → eliminato (208 MB)
+- [ ] `sector29_cross_X.npy` — da eliminare dopo run S29 completo (se esiste)
+- [ ] `sector29_cross_checkpoint.npz` — da eliminare dopo run S29 completo
 
-**Risparmio stimato: ~850 MB → storage scende da ~1.3 GB a ~450 MB**
+**Storage attuale: 2.4 GB raw JSON + 30 MB modelli + ~1 MB processed = ~2.43 GB totali**
+**Operativi (escl. raw fonte primaria): ~31 MB — target ≤2 GB rispettato**
 
 ### Architettura scalabile per nuovi settori
 
 - [ ] **Regola**: mai salvare lightcurve preprocessate (X.npy) dopo la classificazione — solo `results.parquet` (TIC, label, prob, pred)
 - [ ] **Features**: salvare in `float16` invece di `float32` (metà spazio, perdita <0.1% su metriche)
-- [ ] **OOD features** (`ood_noip40plus_X_feat.npy`, 208 MB): valutare eliminazione — costoso da ricalcolare (MiniRocket transform su 4698×15918), ma non serve per nuovi settori
+- [x] ~~**OOD features** (`ood_noip40plus_X_feat.npy`, 208 MB)~~ → **eliminato** (non referenziato da nessuno script; riproducibile)
 - [ ] **Pipeline scale-up**: JSON/FITS → preprocess → MiniRocket transform → salva solo features+results → elimina intermedi
 - [ ] **Budget per settore aggiuntivo**: ~5 MB risultati parquet + eventuale X_feat.npy float16 (~13 MB/1000 stelle × 10k features)
 
