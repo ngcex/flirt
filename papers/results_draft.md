@@ -601,7 +601,7 @@ _(Tabella da completare quando il job termina)_
 - [x] ~~Provenienza label~~ → chiarita (§1 Nota): label = Günther 2020, framing = selection function
 - [x] ~~Injection-recovery (§12)~~ → refatta con host in-dist (N=567): recovery 14% a Amp_rel=0.01, 69% a 0.1, 79% a 1.0; N_flares domina (1→69%, 5→87%); non-monotonicità a N=10 (707%)
 - [x] ~~FFD recovery (§13)~~ → fatta: slope FFD preservato entro 3.2% (aggregata) e 1.8% (per-stella aFFD mediana); campione RF utilizzabile per FFD aggregate
-- [ ] Test cross-sector: trainare S1+S2, testare settore nuovo via FITS (`preprocess.from_fits_dir`)
+- [ ] ~~Test cross-sector~~ → S29 in corso (§17), risultati TBD
 - [x] ~~Confronto diretto con Günther et al.~~ → fatto (§15): max-F1 @ thresh=0.38 (P=0.877, R=0.731, F1=0.797); CV: P=0.919±0.019, R=0.555±0.021, F1=0.692±0.019
 - [x] ~~stella (Feinstein 2020)~~ → confronto testuale (§16): task-level diverso, complementare non competitivo
 
@@ -622,3 +622,35 @@ _(Tabella da completare quando il job termina)_
 - **Valore aggiunto RF:** RF supera sigma-clip di +0.194 F1 e +0.224 ROC-AUC; il gap è concentrato nel range Amp_max 0.01–0.5 e Nfl≥6.
 - **Framing dell'abstract:** "MiniRocket+RF supera la baseline sigma-clip di +36% F1 (threshold-indep: ROC-AUC +0.224); la completezza è governata da Nfl e Amp_max; il campione classificato preserva l'FFD slope entro 3%; un residuo di distribution shift sopravvive al controllo di Nfl e Amp_max."
 - **Precision=1.000 OOD:** artefatto operativo — recall crollato → il modello spara solo sui casi ovvi → 0 FP. Non perfezione del modello.
+
+---
+
+## PRE-SCALE-UP CHECKLIST (prima di aggiungere nuovi settori)
+
+**Obiettivo storage: ≤2 GB operativi, hard cap 5-10 GB.**
+
+### Cleanup immediato (post run S29)
+
+- [ ] `rm data/processed/sector29_cross_X.npy` — lightcurve S29 (~32 MB), riproducibile
+- [ ] `rm data/processed/sector29_cross_checkpoint.npz` — checkpoint run terminato
+- [ ] `rm data/processed/s29_cross_run.log` — log run terminato
+- [ ] `rm data/processed/sector1_X.npy` (281 MB) — riproducibile da `data/raw/flaire_train_tess_sector1.json` in ~30s
+- [ ] `rm data/processed/sector2_X.npy` (295 MB) — idem
+- [ ] `rm data/processed/sector1_noip40_X.npy` (115 MB) — sottoinsieme dei raw, riproducibile
+- [ ] `rm data/processed/sector2_noip40_X.npy` (124 MB) — idem
+- [ ] Valutare `models/minirocket_RF_cross_sector.joblib` (16 MB) — tenerlo solo se S29 dà risultati pubblicabili
+
+**Risparmio stimato: ~850 MB → storage scende da ~1.3 GB a ~450 MB**
+
+### Architettura scalabile per nuovi settori
+
+- [ ] **Regola**: mai salvare lightcurve preprocessate (X.npy) dopo la classificazione — solo `results.parquet` (TIC, label, prob, pred)
+- [ ] **Features**: salvare in `float16` invece di `float32` (metà spazio, perdita <0.1% su metriche)
+- [ ] **OOD features** (`ood_noip40plus_X_feat.npy`, 208 MB): valutare eliminazione — costoso da ricalcolare (MiniRocket transform su 4698×15918), ma non serve per nuovi settori
+- [ ] **Pipeline scale-up**: JSON/FITS → preprocess → MiniRocket transform → salva solo features+results → elimina intermedi
+- [ ] **Budget per settore aggiuntivo**: ~5 MB risultati parquet + eventuale X_feat.npy float16 (~13 MB/1000 stelle × 10k features)
+
+### Fonte primaria (NON eliminare)
+
+- `data/raw/flaire_train_tess_sector*.json` (2.4 GB) — contiene flux + labels + metadata, tutto riproducibile da qui
+- `models/minirocket_RF_noip40_final.joblib` (14 MB) — modello di produzione S1+S2
