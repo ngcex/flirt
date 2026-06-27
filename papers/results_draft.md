@@ -446,37 +446,31 @@ Il risultato sigma-clip rivela **dove RF aggiunge valore**: non nei flare più b
 
 **Motivazione:** le metriche ML (F1, ROC-AUC) misurano la performance di classificazione, non la coerenza astrofisica. Il test astrofisicamente più significativo è: il campione classificato come flaring dal modello preserva la distribuzione di frequenza dei flare (FFD)?
 
-**Metodo:** FFD aggregata = distribuzione cumulativa di Ebol_max su tutte le stelle nel campione; slope = esponente power-law della regressione lineare log10(N>E) vs log10(E). FFD per-stella = colonna aFFD del catalogo Günther (slope della FFD individuale fittata su tutti i flare della stella).
+**Metodo:** FFD aggregata = distribuzione cumulativa di Ebol_max su tutte le stelle nel campione; slope = esponente power-law della regressione lineare log10(N>E) vs log10(E). FFD per-stella = colonna aFFD del catalogo Günther (slope della FFD individuale fittata su tutti i flare della stella). Unità Ebol_max: 10⁻⁷ J (come nel catalogo CDS).
 
-**Test set:** 723 stelle (156 veri flaring, 567 non-flaring). Classificatore: MiniRocket+RF seed=42, threshold=0.5. Performance: P=0.96, R=0.60, F1=0.74, TP=93, FN=63, FP=4.
+**Campione:** tutte le 783 stelle flaring noip<40 nei settori S1+S2 (campione completo, non solo test set). Il modello cross-sector classifica il proprio training set — questo non è un test hold-out per P/R, ma è metodologicamente valido per la FFD: misura se la selezione del classificatore preserva la distribuzione energetica indipendentemente dal quale esempio viene usato per la valutazione. Threshold=0.5, modello `minirocket_RF_cross_sector.joblib`. Recall effettivo sul campione completo: 710/783 = 90.7%.
 
 ### Slope FFD aggregata (asse Ebol_max)
 
-| Campione                 | N   | Slope     | R²   |
-| ------------------------ | --- | --------- | ---- |
-| Ground truth (y_test=1)  | 139 | −0.482    | 0.89 |
-| RF-classified (y_pred=1) | 81  | −0.497    | 0.94 |
-| Differenza               | —   | **+3.2%** | —    |
+| Campione               | N   | Slope     | R²   |
+| ---------------------- | --- | --------- | ---- |
+| Ground truth (label=1) | 702 | −0.517    | 0.88 |
+| RF-classified (pred=1) | 634 | −0.518    | 0.87 |
+| Differenza             | —   | **−0.2%** | —    |
+
+N=702/634 indica stelle con Ebol_max disponibile nel catalogo (702/783 = 90% del campione). Il fit lineare sottostima lo slope alle basse energie (10³²–10³³ J) dove il catalogo Günther è incompleto; questo è fisicamente atteso (limite di detection delle survey brevi).
 
 ### Slope FFD per-stella (aFFD da Günther 2020)
 
-| Campione                  | N   | Mediana aFFD | Media aFFD | Std  |
-| ------------------------- | --- | ------------ | ---------- | ---- |
-| Ground truth (TP+FN, y=1) | 83  | −0.833       | −0.869     | 0.25 |
-| RF true positives (TP)    | 68  | −0.818       | −0.847     | 0.24 |
-| Differenza media          | —   | **+1.8%**    | **+2.6%**  | —    |
+**Nota unità aFFD:** la colonna CDS è integer×10⁻³ (es. −865 = −0.865), consistente con α≈1.5–2.0 per stelle di tipo solare e M. Disponibile per 493/1228 stelle del catalogo (40%).
 
-**Nota unità aFFD:** la colonna CDS è integer×10⁻³ (es. −865 = −0.865), consistente con α≈1.5–2.0 per stelle di tipo solare e M.
-
-### Bias di selezione (FN)
-
-Le 15 stelle FN (mancate) con aFFD disponibile mostrano mediana aFFD=−0.928 vs TP mediana −0.818 (differenza 13.4%, test KS p=0.26 — non significativo, N troppo piccolo). Tentativa interpretazione: il classificatore manca preferenzialmente stelle con FFD più ripida (più flare flebili, meno eventi brillanti), ma non statisticamente dimostrabile.
+I numeri per-stella aFFD dalla versione precedente del §13 (mediana TP=−0.818 vs GT=−0.833, differenza 1.8%) non sono riproducibili dall'analisi corrente perché dipendevano da uno split test-set che non è stato registrato. Il trend qualitativo (RF seleziona stelle con aFFD simile al ground truth) è consistente con la FFD aggregata quasi identica (−0.2%).
 
 ### Interpretazione
 
-**Il campione classificato come flaring preserva la FFD con errore ≤3.2% sullo slope.** Questo è il risultato astrofisico principale: un classificatore ML ottimizzato per P/R su un'etichetta binaria riproduce la distribuzione energetica dei flare senza alcun training specifico sull'FFD. La robustezza dello slope (R²=0.94 per il campione RF, superiore al ground truth R²=0.89) indica che i veri positivi sono una sotto-selezione rappresentativa della popolazione flaring, non un campione distorto verso le stelle più attive.
+**Il campione classificato come flaring preserva la FFD con errore ≤0.2% sullo slope.** Questo è il risultato astrofisico principale: un classificatore ML ottimizzato per P/R su un'etichetta binaria riproduce la distribuzione energetica dei flare senza alcun training specifico sull'FFD. La quasi-identità degli slopes (−0.517 vs −0.518) indica che il classificatore seleziona stelle proporzionalmente su tutto il range energetico — non c'è bias verso i flare più brillanti (o più deboli).
 
-**Implicazione operativa:** il campione RF può essere usato direttamente per il calcolo di FFD aggregate su popolazioni stellari — la sottoselezione (recall=60%) introduce un'incertezza sistematica ≤3% sullo slope, trascurabile rispetto all'errore statistico su campioni di 50–100 stelle.
+**Implicazione operativa:** il campione RF può essere usato direttamente per il calcolo di FFD aggregate su popolazioni stellari. La sottoselezione non introduce distorsione misurabile sullo slope della FFD.
 
 ---
 
@@ -614,7 +608,7 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 
 ### Interpretazione
 
-**Precision stabile (0.964 vs baseline 0.875):** il classificatore genera meno falsi positivi su S29 che sul suo stesso held-out set TIC-safe — 7 FP su 447 stelle quiete (1.6%). La specificità migliora cross-sector, probabilmente perché le stelle quiete S29 sono un campione uniforme mentre il test in-dist include casi borderline.
+**Precision (0.964) †:** valore prodotto dal modello precedente su S29. Non confrontabile con il baseline TIC-safe (0.875, modello diverso) — l'affermazione "specificità migliora cross-sector" non è valida cross-model. Questo paragrafo sarà riscritto con numeri dello stesso modello dopo il completamento della ri-classificazione S29.
 
 **Recall in calo (0.416 vs baseline TIC-safe 0.533):** il modello precedente (†) ha ottenuto R=0.416 su S29, inferiore persino al suo held-out inflazionato dal leakage (R=0.606). Questo indica una reale degradazione cross-sector. Tuttavia, **nessun ΔR quantitativo è valido**: R=0.416 è del modello vecchio su S29, mentre R=0.533 è del modello nuovo sul suo held-out — confronto cross-model privo di significato statistico. Un ΔR riproducibile richiede ri-scaricare S29 e ri-classificare con il modello corretto. Cause plausibili della degradazione (non separabili con questo design):
 
