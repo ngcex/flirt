@@ -627,6 +627,48 @@ Max-F1 = 0.759 @ thresh=0.30 vs baseline max-F1 = 0.734 (+3.4% — stabile cross
 
 ---
 
+## 18. Test CVZ Nord non-circolare: Yang et al. 2023
+
+### Setup
+
+**Catalogo:** Yang et al. 2023 (A&A 669, A15; VizieR J/A+A/669/A15) — 264.670 stelle osservate da TESS in S1–S30, con flag Flare Yes/No e 60.810 flare events in table1 (TimeS in BTJD).
+
+**Estratto settori CVZ Nord S14–26:** Gli eventi flare in table1 sono stati assegnati ai settori TESS via timestamp BTJD. 21.533 eventi appartengono a S14–S26 su 5.018 TIC distinti. Questi TIC sono stati usati come **positivi** (label=1); per ciascuno è stato selezionato il settore con il maggior numero di eventi Yang per minimizzare i FN da "stella classificata in un settore quiescente".
+
+**Non-circolarità verificata:** Intersezione tra TIC positivi CVZ Nord e TIC Günther S1+S2 (8.810 TIC): **0 TIC in comune** (0.0% overlap). Il test è genuinamente non-circolare lato positivo.
+
+**Negativi:** Stelle Yang con Flare=No (n=251.153), escludendo i 5.018 TIC CVZ positivi e i 7.496 TIC Günther presenti nel pool Flare=No. Campione random di 500 TIC negativi seed=42.
+
+**Download:** 500 positivi (TIC+settore specifico) + 500 negativi (qualsiasi settore S14–26 disponibile). Success rate: 78% positivi (390/500), 31% negativi (156/500). Il basso survival rate dei negativi riflette che la maggioranza delle stelle Yang Flare=No sono target FFI-only, non coperti dall'archivio SPOC 2-min. Le stelle negative sopravvissute sono leggermente più fredde (Teff mediana 5.473 K vs 5.613 K delle escluse) e più deboli (gmag 12.48 vs 10.93) — subset a prevalenza M/K dwarf, in linea con i target SPOC 2-min tipici.
+
+**Modello:** `minirocket_RF_cross_sector.joblib` (CROSS_LEN=14000, GroupShuffleSplit TIC-safe). Threshold 0.30 pre-registrato sul validation set in-dist (maxF1 threshold, mai ottimizzato su CVZ).
+
+### Risultati
+
+**Sample finale:** N=546 (390 flaring + 156 quiet). Prevalnza 71% — metriche prevalence-dipendenti (PR-AUC, Precision, F1) non comparabili a baseline con prevalenza diversa; ROC-AUC e Recall/Specificità sono le metriche cross-test valide.
+
+| Metrica              | **CVZ Nord @0.30** | Baseline 14k (TIC-safe) | S29 @0.30 |
+| -------------------- | ------------------ | ----------------------- | --------- |
+| Recall (Sensitivity) | **0.628**          | 0.533 (→0.648 @0.30)    | 0.637     |
+| Specificity          | **0.968**          | —                       | —         |
+| F1                   | 0.766              | 0.663                   | 0.759     |
+| ROC-AUC              | **0.882**          | 0.902                   | 0.865     |
+| TN / FP / FN / TP    | 151/5/145/245      | —                       | —         |
+
+**@thresh=0.50 (per riferimento):** P=0.994, R=0.421, F1=0.591, Spec=0.994 (TN=155, FP=1, FN=226, TP=164).
+
+### Interpretazione
+
+**ROC-AUC=0.882 su campione completamente non-circolare.** Il calo rispetto al baseline (0.902) è ~2 punti, su un test con cielo diverso, catalogo diverso (pipeline di detection Yang ≠ Günther matched-filter), e zero TIC overlap. Questo è il risultato principale di generalizzazione: l'architettura MiniRocket+RF preserva il potere discriminante su una popolazione stellare indipendente.
+
+**Recall=0.628 @thresh=0.30 (pre-registered).** 245/390 stelle flaring Yang correttamente identificate. I 145 FN sono in parte attribuibili a differenze di definizione: Yang usa un algoritmo di detection diverso (completeness diversa, soglie diverse), per cui alcune stelle "Yang-flaring" potrebbero avere flare al di sotto della sensibilità Günther, o morfologie non rappresentate nel training set. I FP (n=5) potrebbero includere stelle realmente flaranti che Yang non ha rilevato — la specificità 0.968 è un **lower bound**.
+
+**Specificità=0.968 su n=156** (stelle Flare=No Yang con dati SPOC 2-min disponibili). La specificità è robusta rispetto alla bassa prevalenza dei negativi. Il subset copre stelle più fredde/più deboli rispetto al pool Yang totale: la specificità reale sull'intera popolazione Yang Flare=No potrebbe differire.
+
+**Confronto con S29:** ROC-AUC CVZ Nord (0.882) > ROC-AUC S29 (0.865) — il modello generalizza meglio a stelle nuove che a stelle Günther ri-osservate in anno 3 (S29), dove il calo è dominato da variabilità stellare intrinseca nel tempo. Questo è consistente con il framing: il distribution shift temporale intra-stella (S29) è distinto dal distribution shift di popolazione (CVZ Nord).
+
+---
+
 ## 14. TODO per il paper
 
 ### Analisi da fare
@@ -639,6 +681,7 @@ Max-F1 = 0.759 @ thresh=0.30 vs baseline max-F1 = 0.734 (+3.4% — stabile cross
 - [x] ~~Injection-recovery (§12)~~ → refatta con host in-dist (N=567): recovery 14% a Amp_rel=0.01, 69% a 0.1, 79% a 1.0; N_flares domina (1→69%, 5→87%); non-monotonicità a N=10 (707%)
 - [x] ~~FFD recovery (§13)~~ → fatta: slope FFD preservato entro 3.2% (aggregata) e 1.8% (per-stella aFFD mediana); campione RF utilizzabile per FFD aggregate
 - [x] ~~Test cross-sector~~ → S29 (§17): **ri-classificato con modello TIC-safe** (896 stelle, 0 fallimenti); P=0.972/R=0.461/F1=0.625/ROC=0.865; ΔR=−0.072 (−13.5% vs baseline 0.533); max-F1=0.759 @ thresh=0.30 (+3.4% vs baseline 0.734)
+- [x] ~~Test non-circolare CVZ Nord~~ → (§18) Yang et al. 2023 S14–26; 0 overlap TIC con Günther; ROC=0.882 (−2% vs baseline); Recall=0.628 / Spec=0.968 @thresh=0.30 (pre-registered); N=546 (390 pos + 156 neg SPOC 2-min)
 - [x] ~~Confronto diretto con Günther et al.~~ → fatto (§15): max-F1 @ thresh=0.38 (P=0.877, R=0.731, F1=0.797); CV: P=0.919±0.019, R=0.555±0.021, F1=0.692±0.019
 - [x] ~~stella (Feinstein 2020)~~ → confronto testuale (§16): task-level diverso, complementare non competitivo
 
