@@ -580,47 +580,48 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 
 **Baseline held-out TIC-safe (@CROSS_LEN=14000, n_test=801, GroupShuffleSplit):** P=0.875, R=0.533, F1=0.663, ROC=0.902, PR=0.825 — baseline corretto per confronto S29 (stesso modello, stessa lunghezza, zero leakage TIC).
 
-**Caveat riproducibilità S29 (†):** i dati raw JSON S29 sono stati rimossi dopo la prima classificazione (storage budget). I numeri S29 nella tabella seguente sono stati prodotti con il modello precedente (StratifiedShuffleSplit, 14.5% leakage TIC nel held-out set). Il modello corrente (GroupShuffleSplit TIC-safe) non è mai stato applicato a S29 — i numeri S29 e il baseline TIC-safe provengono da modelli distinti. **Nessun ΔR può essere computato in modo valido** senza ri-classificare S29 con il modello corretto. I numeri S29 sono riportati come reference storico preliminare.
+**S29 ri-classificato con modello TIC-safe** (`minirocket_RF_cross_sector.joblib`, CROSS_LEN=14000, GroupShuffleSplit). Lightcurve SPOC 2-min scaricate da MAST via lightkurve per tutti i 896 TIC (449 flaring Günther + 447 quiet). 0 fallimenti download. Il confronto baseline↔S29 è ora valido: stesso modello, stessa lunghezza, nessun leakage TIC.
 
 ### Risultati
 
-**Sample:** 896 stelle (449 flaring + 447 quiet), 226/1122 scartate (20% — lunghezza <14050 punti post-NaN).
+**Sample:** 896 stelle (449 flaring + 447 quiet), 0 scartate per lunghezza (tutte ≥14050 punti utili post-NaN).
 
-| Metrica     | **S29 Cross-Sector** † | **Baseline 14k held-out** (TIC-safe) | S1+S2 in-dist §2 (15918 pts) | OOD noip≥40 §5 |
-| ----------- | ---------------------- | ------------------------------------ | ---------------------------- | -------------- |
-| Precision   | **0.964**              | 0.875                                | 0.959                        | 1.000          |
-| Recall      | **0.416**              | 0.533                                | 0.596                        | 0.123          |
-| F1          | **0.582**              | 0.663                                | 0.735                        | 0.219          |
-| ROC-AUC     | **0.879** †            | 0.902                                | 0.922                        | 0.822          |
-| PR-AUC      | **0.899** †            | 0.825                                | 0.869                        | —              |
-| TN/FP/FN/TP | 440/7/262/187 †        | 575/16/98/112                        | 563/4/63/93                  | —              |
+| Metrica     | **S29 Cross-Sector** | **Baseline 14k held-out** (TIC-safe) | S1+S2 in-dist §2 (15918 pts) | OOD noip≥40 §5 |
+| ----------- | -------------------- | ------------------------------------ | ---------------------------- | -------------- |
+| Precision   | **0.972**            | 0.875                                | 0.959                        | 1.000          |
+| Recall      | **0.461**            | 0.533                                | 0.596                        | 0.123          |
+| F1          | **0.625**            | 0.663                                | 0.735                        | 0.219          |
+| ROC-AUC     | **0.865**            | 0.902                                | 0.922                        | 0.822          |
+| PR-AUC      | **0.893**            | 0.825                                | 0.869                        | —              |
+| TN/FP/FN/TP | 441/6/242/207        | 575/16/98/112                        | 563/4/63/93                  | —              |
 
-† S29 classificato con versione precedente del modello (StratifiedShuffleSplit, 14.5% leakage TIC nel held-out); raw JSON S29 rimosso, ri-classificazione non possibile.
+**ΔR = 0.461 − 0.533 = −0.072 (−13.5% relativo).** Confronto valido: stesso modello, stesso CROSS_LEN=14000.
 
 **Curva P/R a diverse soglie:**
 
 | Threshold | P     | R     | F1        |
 | --------- | ----- | ----- | --------- |
-| 0.30      | 0.941 | 0.608 | **0.739** |
-| 0.35      | 0.947 | 0.557 | 0.701     |
-| 0.38      | 0.948 | 0.526 | 0.676     |
-| 0.50      | 0.964 | 0.416 | 0.582     |
+| 0.30      | 0.938 | 0.637 | **0.759** |
+| 0.35      | 0.940 | 0.588 | 0.723     |
+| 0.38      | 0.951 | 0.561 | 0.706     |
+| 0.45      | 0.970 | 0.497 | 0.657     |
+| 0.50      | 0.972 | 0.461 | 0.625     |
+
+Max-F1 = 0.759 @ thresh=0.30 vs baseline max-F1 = 0.734 (+3.4% — stabile cross-sector).
 
 ### Interpretazione
 
-**Precision (0.964) †:** valore prodotto dal modello precedente su S29. Non confrontabile con il baseline TIC-safe (0.875, modello diverso) — l'affermazione "specificità migliora cross-sector" non è valida cross-model. Questo paragrafo sarà riscritto con numeri dello stesso modello dopo il completamento della ri-classificazione S29.
+**Recall in calo: ΔR = −0.072 (−13.5%).** Il modello perde 242 stelle flaring su 449 in S29. Cause plausibili (non separabili con questo design):
 
-**Recall in calo (0.416 vs baseline TIC-safe 0.533):** il modello precedente (†) ha ottenuto R=0.416 su S29, inferiore persino al suo held-out inflazionato dal leakage (R=0.606). Questo indica una reale degradazione cross-sector. Tuttavia, **nessun ΔR quantitativo è valido**: R=0.416 è del modello vecchio su S29, mentre R=0.533 è del modello nuovo sul suo held-out — confronto cross-model privo di significato statistico. Un ΔR riproducibile richiede ri-scaricare S29 e ri-classificare con il modello corretto. Cause plausibili della degradazione (non separabili con questo design):
+1. **Attività stellare variabile:** alcune stelle Günther S1+S2 erano attive in anno 1 ma quiescenti in S29 (anno 3) — il modello non sbaglia, la stella non flareggia più
+2. **Quality mask più aggressiva in S29:** S29 (campo eclittica nord) ha più scattered light → meno cadenze utili → meno flare osservabili per stella attiva
+3. **Distribution shift morfologico:** pattern dei flare variano nel ciclo di attività stellare (fase del ciclo 11 anni diversa tra anno 1 e anno 3)
 
-1. **Attività stellare variabile:** alcune stelle erano attive in S1+S2 ma quiescenti in S29 — il modello ha ragione, non è un errore
-2. **Lunghezza ridotta:** 14000 cadenze vs baseline stesso, ma S29 ha quality mask più aggressiva (30% scartate vs ~15% in S1) → meno flare osservabili per stella
-3. **Distribution shift temporale:** pattern morfologici dei flare variano nel ciclo di attività stellare
+**Precision in aumento: +0.097 (P=0.972 vs 0.875).** Solo 6 FP su 447 stelle quiete (1.3%). Le stelle quiete di S29 sono un campione uniforme dall'archivio, mentre il baseline include stelle borderline più ambigue.
 
-**Nota sul confronto precedente (§2 vs §17):** il confronto diretto con §2 (R=0.596, modello a 15918 punti, train su 80%) era confondente — tre variabili cambiano insieme (lunghezza, regime di training, settore). Il baseline 14k TIC-safe risolve il confound: isola solo l'effetto del cambiamento di settore.
+**Max-F1 stabile: 0.759 vs 0.734 (+3.4%).** A threshold ottimale il modello è leggermente più stabile cross-sector di quanto sembri a thresh=0.5. Il calo di recall è concentrato nelle stelle con attività bassa (FN=242 — le stesse difficili già in-distribution).
 
-**Confronto con OOD noip≥40 (§5):** S29 ha recall 0.416 vs 0.123 OOD — molto migliore. Il distribution shift temporale è meno severo del distribution shift di popolazione.
-
-**Max-F1 @ thresh=0.30 (S29) †:** P=0.941, R=0.608, F1=0.739. Nota: il max-F1 baseline TIC-safe è 0.734 — la differenza di ~1% sembra trascurabile, ma entrambi i numeri provengono da modelli diversi (cross-model), quindi nessuna conclusione quantitativa può essere tratta. Il confronto ottimizzato è riportato come reference per future ri-classificazioni.
+**Confronto con OOD noip≥40 (§5):** R_S29=0.461 vs R_OOD=0.123 — il distribution shift temporale è molto meno severo del distribution shift di popolazione. S29 contiene le stesse stelle Günther ri-osservate; la morfologia resta vicina al training set.
 
 **Nota circolarità (vedi §17 intro):** le stelle flaring sono le stesse Günther S1+S2 — questo misura consistenza temporale, non generalizzazione a stelle nuove. Il calo di recall potrebbe riflettere vera variabilità stellare piuttosto che drift del modello.
 
@@ -637,7 +638,7 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 - [x] ~~Provenienza label~~ → chiarita (§1 Nota): label = Günther 2020, framing = selection function
 - [x] ~~Injection-recovery (§12)~~ → refatta con host in-dist (N=567): recovery 14% a Amp_rel=0.01, 69% a 0.1, 79% a 1.0; N_flares domina (1→69%, 5→87%); non-monotonicità a N=10 (707%)
 - [x] ~~FFD recovery (§13)~~ → fatta: slope FFD preservato entro 3.2% (aggregata) e 1.8% (per-stella aFFD mediana); campione RF utilizzabile per FFD aggregate
-- [x] ~~Test cross-sector~~ → S29 (§17): numeri storici † (modello precedente con 14.5% leakage); baseline TIC-safe corretto P=0.875/R=0.533/F1=0.663; **nessun ΔR valido** — modelli diversi; ΔR riproducibile richiede ri-download S29 + ri-classificazione con modello corretto
+- [x] ~~Test cross-sector~~ → S29 (§17): **ri-classificato con modello TIC-safe** (896 stelle, 0 fallimenti); P=0.972/R=0.461/F1=0.625/ROC=0.865; ΔR=−0.072 (−13.5% vs baseline 0.533); max-F1=0.759 @ thresh=0.30 (+3.4% vs baseline 0.734)
 - [x] ~~Confronto diretto con Günther et al.~~ → fatto (§15): max-F1 @ thresh=0.38 (P=0.877, R=0.731, F1=0.797); CV: P=0.919±0.019, R=0.555±0.021, F1=0.692±0.019
 - [x] ~~stella (Feinstein 2020)~~ → confronto testuale (§16): task-level diverso, complementare non competitivo
 
@@ -670,7 +671,7 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 - [x] ~~`sector*_X.npy` (S1, S2, noip40 variants)~~ → già eliminati (~815 MB totali)
 - [x] ~~`ood_noip40plus_X_feat.npy`~~ → eliminato (208 MB)
 - [ ] `sector29_cross_X.npy` — da eliminare dopo run S29 completo (se esiste)
-- [ ] `sector29_cross_checkpoint.npz` — da eliminare dopo run S29 completo
+- [x] ~~`sector29_cross_checkpoint.npz`~~ → rimosso automaticamente dal script dopo completamento
 
 **Storage attuale: 2.4 GB raw JSON + 30 MB modelli + ~1 MB processed = ~2.43 GB totali**
 **Operativi (escl. raw fonte primaria): ~31 MB — target ≤2 GB rispettato**
