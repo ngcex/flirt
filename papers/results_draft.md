@@ -562,17 +562,18 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 
 ---
 
-## 17. Cross-sector test (S29, genuinamente OOD)
+## 17. Cross-sector test (S29)
 
-**Motivazione:** i settori S1+S2 coprono lo stesso campo del CVZ sud nel primo anno TESS. Un test genuinamente cross-sector deve usare lightcurve di un anno diverso (S29 = anno 3 CVZ sud), con stelle che il modello non ha mai visto come training data. Questo misura la generalizzazione temporale del classificatore: le stesse stelle, ri-osservate 3 anni dopo, vengono ancora classificate correttamente?
+**Motivazione:** misurare la generalizzazione temporale del classificatore: le stesse stelle ri-osservate in S29 (anno 3 CVZ sud, ~3 anni dopo S1+S2) vengono ancora classificate correttamente?
+
+**Circolarità residua — caveat importante:** il dataset di training (JSON S1+S2) è stato costruito prendendo le stelle Günther come label=1. Le 561 stelle flaring del test S29 sono le stesse stelle Günther ri-osservate — il modello le ha già viste in training. Questo test misura quindi la **consistenza temporale** (il modello riconosce le stesse stelle in un'epoca diversa) più che la vera generalizzazione a stelle nuove. Per un test genuinamente non circolare servirebbero stelle di un campo diverso (es. CVZ nord, settori 14–26) con label da un catalogo indipendente (Howard et al. 2022, Yang et al. 2023).
 
 **Design:**
 
 - **Host flaring:** 561 stelle Günther 2020 (label=1) con dati SPOC 2-min in S29
-- **Host quieti:** 561 stelle S29 non nel catalogo Günther (label=0 assunto)
-- **Preprocessing:** `HEAD_CUT=50`, trunca a `CROSS_LEN=14000` (vs 15918 in S1+S2 — S29 ha ~14900 punti utili dopo NaN removal, contro ~18000 di S1)
-- **Modello:** MiniRocket re-fittato su S1+S2 troncati a 14000 + RF 500 alberi class_weight='balanced'; training = intero S1+S2 (no held-out, per massimizzare coverage)
-- **Nota:** label y=0 per stelle non-Günther è un'approssimazione — alcune stelle "quiet" potrebbero essere flaring non scoperte da Günther (completezza Günther non è 100%)
+- **Host quieti:** 561 stelle S29 non nel catalogo Günther (label=0 assunto — approssimazione: Günther non è completo al 100%)
+- **Preprocessing:** `HEAD_CUT=50`, trunca a `CROSS_LEN=14000` (S29 ha ~14900 punti utili vs ~18000 di S1 — quality mask SPOC scarta ~30% delle cadenze)
+- **Modello:** MiniRocket re-fittato su S1+S2 troncati a 14000 + RF 500 alberi `class_weight='balanced'`; training = intero S1+S2 (no held-out)
 
 **Nota tecnica lunghezza:** S29 ha 19412 cadenze raw ma ~30% scartate dal quality mask SPOC (bitmask=17087), lasciando ~13500–16000 punti utili. Solo stelle con ≥14050 punti post-NaN-removal sono incluse.
 
