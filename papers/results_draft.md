@@ -586,7 +586,7 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 
 **Baseline held-out TIC-safe (@CROSS_LEN=14000, n_test=801, GroupShuffleSplit):** P=0.875, R=0.533, F1=0.663, ROC=0.902, PR=0.825 — baseline corretto per confronto S29 (stesso modello, stessa lunghezza, zero leakage TIC).
 
-**Caveat riproducibilità S29:** i dati raw JSON S29 sono stati rimossi dopo la prima classificazione (storage budget). I numeri S29 nella tabella seguente sono stati prodotti con il modello precedente (80/20 StratifiedShuffleSplit senza raggruppamento TIC, 14.5% leakage nel held-out set). Il leakage avrebbe _inflazionato_ il baseline precedente (P=0.909, R=0.606, F1=0.727) rispetto al baseline corretto (P=0.875, R=0.533, F1=0.663); il confronto S29 vs baseline rimane valido qualitativamente ma il ΔR reale potrebbe essere meno severo del −0.190 riportato.
+**Caveat riproducibilità S29 (†):** i dati raw JSON S29 sono stati rimossi dopo la prima classificazione (storage budget). I numeri S29 nella tabella seguente sono stati prodotti con il modello precedente (StratifiedShuffleSplit, 14.5% leakage TIC nel held-out set). Il modello corrente (GroupShuffleSplit TIC-safe) non è mai stato applicato a S29 — i numeri S29 e il baseline TIC-safe provengono da modelli distinti. **Nessun ΔR può essere computato in modo valido** senza ri-classificare S29 con il modello corretto. I numeri S29 sono riportati come reference storico preliminare.
 
 ### Risultati
 
@@ -616,7 +616,7 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 
 **Precision stabile (0.964 vs baseline 0.875):** il classificatore genera meno falsi positivi su S29 che sul suo stesso held-out set TIC-safe — 7 FP su 447 stelle quiete (1.6%). La specificità migliora cross-sector, probabilmente perché le stelle quiete S29 sono un campione uniforme mentre il test in-dist include casi borderline.
 
-**Recall in calo (0.416 vs baseline TIC-safe 0.533):** calo di −0.117 recall (−22% relativo) rispetto al baseline corretto senza leakage. Il confronto è qualitativo (S29 classificato con modello precedente con 14.5% leakage TIC); il leakage avrebbe inflazionato il baseline precedente, quindi il calo reale potrebbe essere ≤−0.117. Tre cause plausibili (non separabili con questo design):
+**Recall in calo (0.416 vs baseline TIC-safe 0.533):** il modello precedente (†) ha ottenuto R=0.416 su S29, inferiore persino al suo held-out inflazionato dal leakage (R=0.606). Questo indica una reale degradazione cross-sector. Tuttavia, **nessun ΔR quantitativo è valido**: R=0.416 è del modello vecchio su S29, mentre R=0.533 è del modello nuovo sul suo held-out — confronto cross-model privo di significato statistico. Un ΔR riproducibile richiede ri-scaricare S29 e ri-classificare con il modello corretto. Cause plausibili della degradazione (non separabili con questo design):
 
 1. **Attività stellare variabile:** alcune stelle erano attive in S1+S2 ma quiescenti in S29 — il modello ha ragione, non è un errore
 2. **Lunghezza ridotta:** 14000 cadenze vs baseline stesso, ma S29 ha quality mask più aggressiva (30% scartate vs ~15% in S1) → meno flare osservabili per stella
@@ -626,7 +626,7 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 
 **Confronto con OOD noip≥40 (§5):** S29 ha recall 0.416 vs 0.123 OOD — molto migliore. Il distribution shift temporale è meno severo del distribution shift di popolazione.
 
-**Max-F1 @ thresh=0.30 (S29):** P=0.941, R=0.608, F1=0.739 vs baseline TIC-safe max-F1=0.734 (thresh=0.30). La degradazione cross-sector ottimizzata è trascurabile (~1% F1 assoluto), suggerendo che il calo a soglia fissa (0.5) riflette principalmente uno shift di calibrazione piuttosto che perdita di discriminabilità.
+**Max-F1 @ thresh=0.30 (S29) †:** P=0.941, R=0.608, F1=0.739. Nota: il max-F1 baseline TIC-safe è 0.734 — la differenza di ~1% sembra trascurabile, ma entrambi i numeri provengono da modelli diversi (cross-model), quindi nessuna conclusione quantitativa può essere tratta. Il confronto ottimizzato è riportato come reference per future ri-classificazioni.
 
 **Nota circolarità (vedi §17 intro):** le stelle flaring sono le stesse Günther S1+S2 — questo misura consistenza temporale, non generalizzazione a stelle nuove. Il calo di recall potrebbe riflettere vera variabilità stellare piuttosto che drift del modello.
 
@@ -643,7 +643,7 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 - [x] ~~Provenienza label~~ → chiarita (§1 Nota): label = Günther 2020, framing = selection function
 - [x] ~~Injection-recovery (§12)~~ → refatta con host in-dist (N=567): recovery 14% a Amp_rel=0.01, 69% a 0.1, 79% a 1.0; N_flares domina (1→69%, 5→87%); non-monotonicità a N=10 (707%)
 - [x] ~~FFD recovery (§13)~~ → fatta: slope FFD preservato entro 3.2% (aggregata) e 1.8% (per-stella aFFD mediana); campione RF utilizzabile per FFD aggregate
-- [x] ~~Test cross-sector~~ → S29 completato (§17): P=0.964/R=0.416/F1=0.582 @thresh=0.5 (modello precedente con 14.5% leakage TIC); baseline TIC-safe corretto P=0.875/R=0.533/F1=0.663; degrado qualitativo ΔR≤−0.117; raw S29 rimosso, ri-classificazione non possibile
+- [x] ~~Test cross-sector~~ → S29 (§17): numeri storici † (modello precedente con 14.5% leakage); baseline TIC-safe corretto P=0.875/R=0.533/F1=0.663; **nessun ΔR valido** — modelli diversi; ΔR riproducibile richiede ri-download S29 + ri-classificazione con modello corretto
 - [x] ~~Confronto diretto con Günther et al.~~ → fatto (§15): max-F1 @ thresh=0.38 (P=0.877, R=0.731, F1=0.797); CV: P=0.919±0.019, R=0.555±0.021, F1=0.692±0.019
 - [x] ~~stella (Feinstein 2020)~~ → confronto testuale (§16): task-level diverso, complementare non competitivo
 
