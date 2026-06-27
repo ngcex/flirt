@@ -534,23 +534,27 @@ stella (Feinstein et al. 2020, AJ 160, 219) è il riferimento principale per la 
 | Label source | Iniezione sintetica (template Davenport)                            | Catalogo astronomo (Günther 2020)                  |
 | Output       | P(flare) per cadenza                                                | P(flaring) per stella                              |
 
-### Metriche riportate da Feinstein 2020
+### Metriche stella (ensemble 10 modelli, test set — Feinstein et al. 2020b, AJ 160, 219)
 
-Feinstein et al. 2020 riportano completezza injection-recovery:
+| Metrica        | stella (Feinstein 2020) | MiniRocket+RF (questo lavoro)            |
+| -------------- | ----------------------- | ---------------------------------------- |
+| Accuracy       | 0.984                   | —                                        |
+| Precision      | 0.988                   | 0.959 (thresh=0.5)                       |
+| Recall         | 0.942                   | 0.596 (thresh=0.5) / 0.731 (thresh=0.38) |
+| Avg. Precision | 0.992                   | 0.869 (PR-AUC)                           |
+| AUC            | 0.993 ± 0.002           | 0.922                                    |
 
-- ~90% a Amp_max > 0.1 (flusso relativo)
-- ~50% a Amp_max ≈ 0.02
-- False positive rate ~2% per cadenza (su lightcurve quieta)
+stella è addestrata con iniezione sintetica (Davenport) → recall elevatissimo per eventi isolati. Il nostro RF è addestrato su label per-stella → ottimizzato per pattern multi-evento. **Il confronto metrico diretto non è valido** (task diverso), ma le AUC suggeriscono che stella è più completo a livello di singolo evento mentre il nostro RF è più specifico a livello di stella.
 
-### Confronto con §12 (injection-recovery nostra)
+### Confronto injection-recovery
 
-| Amp_rel | stella completezza (event-level) | RF completezza (star-level, N=5 flare) |
-| ------- | -------------------------------- | -------------------------------------- |
-| 0.01    | ~30%                             | 14%                                    |
-| 0.10    | ~90%                             | 69% (N=1) / 87% (N=5)                  |
-| 1.00    | ~98%                             | 79% (N=1)                              |
+| Amp_rel | stella completezza (event-level) | RF (star-level, N=1) | RF (N=5) |
+| ------- | -------------------------------- | -------------------- | -------- |
+| <0.02   | ~30%                             | 14%                  | ~50%     |
+| 0.10    | ~90%                             | 69%                  | 87%      |
+| 1.00    | ~98%                             | 79%                  | —        |
 
-**Nota critica:** il confronto è apples-to-oranges. stella misura se un singolo evento pre-identificato viene classificato correttamente. Il nostro RF misura se una stella con N eventi viene classificata come flaring — task più difficile per N=1 (dipende dall'intero pattern temporale), più facile per N≥5 perché il pattern cumulativo domina.
+**Nota critica:** il confronto è apples-to-oranges. stella misura se un singolo evento pre-identificato viene classificato correttamente. Il nostro RF misura se una stella con N eventi viene classificata come flaring — task più difficile per N=1, più facile per N≥5 perché il pattern cumulativo domina.
 
 ### Framing per il paper
 
