@@ -562,6 +562,34 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 
 ---
 
+## 17. Cross-sector test (S29, genuinamente OOD)
+
+**Motivazione:** i settori S1+S2 coprono lo stesso campo del CVZ sud nel primo anno TESS. Un test genuinamente cross-sector deve usare lightcurve di un anno diverso (S29 = anno 3 CVZ sud), con stelle che il modello non ha mai visto come training data. Questo misura la generalizzazione temporale del classificatore: le stesse stelle, ri-osservate 3 anni dopo, vengono ancora classificate correttamente?
+
+**Design:**
+
+- **Host flaring:** 561 stelle Günther 2020 (label=1) con dati SPOC 2-min in S29
+- **Host quieti:** 561 stelle S29 non nel catalogo Günther (label=0 assunto)
+- **Preprocessing:** `HEAD_CUT=50`, trunca a `CROSS_LEN=14000` (vs 15918 in S1+S2 — S29 ha ~14900 punti utili dopo NaN removal, contro ~18000 di S1)
+- **Modello:** MiniRocket re-fittato su S1+S2 troncati a 14000 + RF 500 alberi class_weight='balanced'; training = intero S1+S2 (no held-out, per massimizzare coverage)
+- **Nota:** label y=0 per stelle non-Günther è un'approssimazione — alcune stelle "quiet" potrebbero essere flaring non scoperte da Günther (completezza Günther non è 100%)
+
+**Nota tecnica lunghezza:** S29 ha 19412 cadenze raw ma ~30% scartate dal quality mask SPOC (bitmask=17087), lasciando ~13500–16000 punti utili. Solo stelle con ≥14050 punti post-NaN-removal sono incluse.
+
+### Risultati — [IN ATTESA DOWNLOAD]
+
+_(Tabella da completare quando il job termina)_
+
+| Metrica   | S29 Cross-Sector | S1+S2 in-dist (ref §2) | S1+S2 OOD noip≥40 (ref §5) |
+| --------- | ---------------- | ---------------------- | -------------------------- |
+| Precision | TBD              | 0.959                  | 1.000                      |
+| Recall    | TBD              | 0.596                  | 0.123                      |
+| F1        | TBD              | 0.735                  | 0.219                      |
+| ROC-AUC   | TBD              | 0.922                  | 0.822                      |
+| PR-AUC    | TBD              | 0.869                  | —                          |
+
+---
+
 ## 14. TODO per il paper
 
 ### Analisi da fare
