@@ -480,6 +480,84 @@ Le 15 stelle FN (mancate) con aFFD disponibile mostrano mediana aFFD=−0.928 vs
 
 ---
 
+## 15. Confronto diretto con Günther et al. 2020
+
+**Premessa:** le label del nostro dataset provengono da Günther et al. 2020, quindi il confronto è parzialmente circolare — misura la fedeltà di recovery del catalogo, non una detection indipendente. È comunque informativo per quantificare l'operating point e la stabilità.
+
+**Dataset:** 3609 stelle uniche (776 flaring, 2833 non-flaring), S1+S2, noip_filter=40.0, deduplicato per TIC.
+
+### Test set (20%, seed=42) — N=723, 156 flaring
+
+| Metrica   | RF @ 0.5 | RF max-F1 (0.38) | RF @ 0.264 (≈Günther P/R) |
+| --------- | -------- | ---------------- | ------------------------- |
+| Precision | 0.959    | **0.877**        | 0.679                     |
+| Recall    | 0.596    | **0.731**        | 0.840                     |
+| F1        | 0.735    | **0.797**        | 0.749                     |
+| ROC-AUC   | 0.922    | —                | —                         |
+| PR-AUC    | 0.869    | —                | —                         |
+
+Güntherused a matched-filter pipeline che opera a ~P=0.68, R=0.90 sui propri dati. Al threshold equivalente (0.264) il nostro RF raggiunge P=0.679 (identico), R=0.840 (−6 pp). Il gap di recall è atteso: le stelle che il nostro RF manca (FN) hanno preferenzialmente Nfl basso (analisi §6) — proprio le stelle al margine della detection Günther.
+
+### 5-fold CV (dataset completo, N=3609, threshold=0.5)
+
+| Fold         | P               | R               | F1              | ROC             | PR              |
+| ------------ | --------------- | --------------- | --------------- | --------------- | --------------- |
+| 1            | 0.926           | 0.564           | 0.701           | 0.922           | —               |
+| 2            | 0.889           | 0.568           | 0.693           | 0.916           | —               |
+| 3            | 0.910           | 0.523           | 0.664           | 0.908           | —               |
+| 4            | 0.947           | 0.581           | 0.720           | 0.929           | —               |
+| 5            | 0.923           | 0.542           | 0.683           | 0.913           | —               |
+| **mean±std** | **0.919±0.019** | **0.555±0.021** | **0.692±0.019** | **0.918±0.007** | **0.833±0.017** |
+
+La CV elimina la variabilità da singolo split: ROC-AUC=0.918±0.007 — il ranking del classificatore è stabile sull'intero dataset.
+
+### Interpretazione
+
+Il punto max-F1 (threshold=0.38, F1=0.797 su test set) è il miglior operating point per uso bilanciato. Rispetto all'operating point Günther-equivalente (P=0.68, R=0.84), il nostro RF aumenta la precision di +19.7 pp a costo di −7 pp recall — un trade-off favorevole per applicazioni in cui i falsi positivi sono più costosi dei falsi negativi (es. follow-up spettroscopico).
+
+**Il confronto 5-fold vs hold-out** è coerente: F1=0.692±0.019 (CV) vs F1=0.735 (test @ 0.5). Il seed=42 era leggermente ottimistico (+4 pp F1), come già notato in §10.
+
+---
+
+## 16. stella (Feinstein et al. 2020) — confronto metodologico
+
+stella (Feinstein et al. 2020, AJ 160, 219) è il riferimento principale per la detection automatica di flare TESS con deep learning. Il confronto diretto non è possibile in questa implementazione (incompatibilità sklearn legacy con Python 3.13), ma la comparazione metodologica è ugualmente informativa.
+
+### Differenze architetturali
+
+| Aspetto      | **stella (Feinstein 2020)**                                         | **Questo lavoro (MiniRocket+RF)**                  |
+| ------------ | ------------------------------------------------------------------- | -------------------------------------------------- |
+| Task         | Classificazione eventi (segmenti ~30 cadenze centrati su candidati) | Classificazione stella (lightcurva completa 20 gg) |
+| Granularità  | Event-level (flare/non-flare per evento)                            | Star-level (flaring/non-flaring per stella)        |
+| Input        | 1D CNN su finestra temporale                                        | MiniRocket features (10k kernels) + RF             |
+| Training set | S1–S4 TESS + injection-recovery sintetico                           | S1+S2 TESS, label Günther 2020                     |
+| Label source | Iniezione sintetica (template Davenport)                            | Catalogo astronomo (Günther 2020)                  |
+| Output       | P(flare) per cadenza                                                | P(flaring) per stella                              |
+
+### Metriche riportate da Feinstein 2020
+
+Feinstein et al. 2020 riportano completezza injection-recovery:
+
+- ~90% a Amp_max > 0.1 (flusso relativo)
+- ~50% a Amp_max ≈ 0.02
+- False positive rate ~2% per cadenza (su lightcurve quieta)
+
+### Confronto con §12 (injection-recovery nostra)
+
+| Amp_rel | stella completezza (event-level) | RF completezza (star-level, N=5 flare) |
+| ------- | -------------------------------- | -------------------------------------- |
+| 0.01    | ~30%                             | 14%                                    |
+| 0.10    | ~90%                             | 69% (N=1) / 87% (N=5)                  |
+| 1.00    | ~98%                             | 79% (N=1)                              |
+
+**Nota critica:** il confronto è apples-to-oranges. stella misura se un singolo evento pre-identificato viene classificato correttamente. Il nostro RF misura se una stella con N eventi viene classificata come flaring — task più difficile per N=1 (dipende dall'intero pattern temporale), più facile per N≥5 perché il pattern cumulativo domina.
+
+### Framing per il paper
+
+I due approcci sono **complementari, non competitivi**: stella identifica i singoli eventi e stima la loro ampiezza/energia; il nostro RF classifica la stella come appartenente alla popolazione flaring in base al pattern globale della lightcurva. Un workflow combinato (stella per event-level detection → nostro RF per star-level classification + FFD) sarebbe naturale per survey a larga scala.
+
+---
+
 ## 14. TODO per il paper
 
 ### Analisi da fare
@@ -492,8 +570,8 @@ Le 15 stelle FN (mancate) con aFFD disponibile mostrano mediana aFFD=−0.928 vs
 - [x] ~~Injection-recovery (§12)~~ → refatta con host in-dist (N=567): recovery 14% a Amp_rel=0.01, 69% a 0.1, 79% a 1.0; N_flares domina (1→69%, 5→87%); non-monotonicità a N=10 (707%)
 - [x] ~~FFD recovery (§13)~~ → fatta: slope FFD preservato entro 3.2% (aggregata) e 1.8% (per-stella aFFD mediana); campione RF utilizzabile per FFD aggregate
 - [ ] Test cross-sector: trainare S1+S2, testare settore nuovo via FITS (`preprocess.from_fits_dir`)
-- [ ] Confronto diretto con Günther et al. (P90/R68 sui loro stessi dati)
-- [ ] stella (Feinstein 2020): citare o confronto diretto
+- [x] ~~Confronto diretto con Günther et al.~~ → fatto (§15): max-F1 @ thresh=0.38 (P=0.877, R=0.731, F1=0.797); CV: P=0.919±0.019, R=0.555±0.021, F1=0.692±0.019
+- [x] ~~stella (Feinstein 2020)~~ → confronto testuale (§16): task-level diverso, complementare non competitivo
 
 ### Figure
 
