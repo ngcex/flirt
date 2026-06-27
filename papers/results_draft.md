@@ -530,21 +530,28 @@ stella (Feinstein et al. 2020, AJ 160, 219) è il riferimento principale per la 
 | Task         | Classificazione eventi (segmenti ~30 cadenze centrati su candidati) | Classificazione stella (lightcurva completa 20 gg) |
 | Granularità  | Event-level (flare/non-flare per evento)                            | Star-level (flaring/non-flaring per stella)        |
 | Input        | 1D CNN su finestra temporale                                        | MiniRocket features (10k kernels) + RF             |
-| Training set | S1–S4 TESS + injection-recovery sintetico                           | S1+S2 TESS, label Günther 2020                     |
-| Label source | Iniezione sintetica (template Davenport)                            | Catalogo astronomo (Günther 2020)                  |
+| Training set | S1+S2 TESS, label Günther 2020 (idem a questo lavoro)               | S1+S2 TESS, label Günther 2020                     |
+| Label source | Catalogo Günther 2020 (verbatim: "taken from Günther et al. 2020")  | Catalogo Günther 2020                              |
 | Output       | P(flare) per cadenza                                                | P(flaring) per stella                              |
 
-### Metriche stella (ensemble 10 modelli, test set — Feinstein et al. 2020b, AJ 160, 219)
+### Metriche stella (ensemble N=10 modelli, test set ~2307 esempi — Feinstein et al. 2020b, AJ 160, 219, §2.4)
+
+Metriche verificate verbatim dalla pubblicazione (doi:10.3847/1538-3881/abac0a):
+
+> "The ensembled results for the test set are: 0.9844 (accuracy), 0.9878 (precision), and 0.9419 (recall). The average precision is 0.9923."
+> "We obtain an AUC of 0.997±0.002 and 0.993±0.002 for the validation and test sets, respectively."
+
+**Nota condivisione label:** entrambi i metodi sono addestrati con label Günther et al. 2020. Verbatim da Feinstein 2020: "The TESS targets used in training, validating, and testing the CNN are taken from Günther et al. (2020)." I valori riportati sono auto-valutazioni su dati della stessa distribuzione — non benchmark indipendenti.
 
 | Metrica        | stella (Feinstein 2020) | MiniRocket+RF (questo lavoro)            |
 | -------------- | ----------------------- | ---------------------------------------- |
-| Accuracy       | 0.984                   | —                                        |
-| Precision      | 0.988                   | 0.959 (thresh=0.5)                       |
-| Recall         | 0.942                   | 0.596 (thresh=0.5) / 0.731 (thresh=0.38) |
-| Avg. Precision | 0.992                   | 0.869 (PR-AUC)                           |
-| AUC            | 0.993 ± 0.002           | 0.922                                    |
+| Accuracy       | 0.9844                  | —                                        |
+| Precision      | 0.9878                  | 0.959 (thresh=0.5)                       |
+| Recall         | 0.9419                  | 0.596 (thresh=0.5) / 0.731 (thresh=0.38) |
+| Avg. Precision | 0.9923                  | 0.869 (PR-AUC)                           |
+| AUC            | 0.993 ± 0.002 (test)    | 0.922                                    |
 
-stella è addestrata con iniezione sintetica (Davenport) → recall elevatissimo per eventi isolati. Il nostro RF è addestrato su label per-stella → ottimizzato per pattern multi-evento. **Il confronto metrico diretto non è valido** (task diverso), ma le AUC suggeriscono che stella è più completo a livello di singolo evento mentre il nostro RF è più specifico a livello di stella.
+**Il confronto metrico diretto non è valido** (task diverso): stella classifica eventi ~30-cadenza centrati su candidati pre-identificati; il nostro RF classifica l'intera lightcurva (20 gg) a livello di stella. Le AUC suggeriscono che stella è più completo a livello di singolo evento mentre il nostro RF è più specifico a livello di stella.
 
 ### Confronto injection-recovery
 
@@ -573,22 +580,24 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 - **Host flaring:** 561 stelle Günther 2020 (label=1) con dati SPOC 2-min in S29
 - **Host quieti:** 561 stelle S29 non nel catalogo Günther (label=0 assunto — approssimazione: Günther non è completo al 100%)
 - **Preprocessing:** `HEAD_CUT=50`, trunca a `CROSS_LEN=14000` (S29 ha ~14900 punti utili vs ~18000 di S1 — quality mask SPOC scarta ~30% delle cadenze)
-- **Modello:** MiniRocket re-fittato su S1+S2 troncati a 14000 + RF 500 alberi `class_weight='balanced'`; training = intero S1+S2 (no held-out)
+- **Modello:** MiniRocket re-fittato su S1+S2 troncati a 14000 + RF 500 alberi `class_weight='balanced'`; split 80/20 stratificato (TIC-safe, seed=42) — stesso regime del modello in-dist
 
 **Nota tecnica lunghezza:** S29 ha 19412 cadenze raw ma ~30% scartate dal quality mask SPOC (bitmask=17087), lasciando ~13500–16000 punti utili. Solo stelle con ≥14050 punti post-NaN-removal sono incluse.
+
+**Baseline held-out (@CROSS_LEN=14000, n_test=797):** P=0.909, R=0.606, F1=0.727, ROC=0.927, PR=0.857 — questa è la baseline corretta per il confronto S29 (stesso modello, stessa lunghezza, stesso regime di split).
 
 ### Risultati
 
 **Sample:** 896 stelle (449 flaring + 447 quiet), 226/1122 scartate (20% — lunghezza <14050 punti post-NaN).
 
-| Metrica     | **S29 Cross-Sector** | S1+S2 in-dist (ref §2) | S1+S2 OOD noip≥40 (ref §5) |
-| ----------- | -------------------- | ---------------------- | -------------------------- |
-| Precision   | **0.964**            | 0.959                  | 1.000                      |
-| Recall      | **0.416**            | 0.596                  | 0.123                      |
-| F1          | **0.582**            | 0.735                  | 0.219                      |
-| ROC-AUC     | **0.879**            | 0.922                  | 0.822                      |
-| PR-AUC      | **0.899**            | 0.869                  | —                          |
-| TN/FP/FN/TP | 440/7/262/187        | 563/4/63/93            | —                          |
+| Metrica     | **S29 Cross-Sector** | **Baseline 14k held-out** | S1+S2 in-dist §2 (15918 pts) | OOD noip≥40 §5 |
+| ----------- | -------------------- | ------------------------- | ---------------------------- | -------------- |
+| Precision   | **0.964**            | 0.909                     | 0.959                        | 1.000          |
+| Recall      | **0.416**            | 0.606                     | 0.596                        | 0.123          |
+| F1          | **0.582**            | 0.727                     | 0.735                        | 0.219          |
+| ROC-AUC     | **0.879**            | 0.927                     | 0.922                        | 0.822          |
+| PR-AUC      | **0.899**            | 0.857                     | 0.869                        | —              |
+| TN/FP/FN/TP | 440/7/262/187        | 587/12/78/120             | 563/4/63/93                  | —              |
 
 **Curva P/R a diverse soglie:**
 
@@ -601,19 +610,21 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 
 ### Interpretazione
 
-**Precision stabile (0.964 vs 0.959 in-dist):** il classificatore non genera falsi positivi nemmeno su stelle di un'epoca completamente diversa — 7 FP su 447 stelle quiete (1.6%). La specificità è robusta al cambiamento temporale.
+**Precision stabile (0.964 vs baseline 0.909):** il classificatore genera meno falsi positivi su S29 che sul suo stesso held-out set — 7 FP su 447 stelle quiete (1.6%). La specificità migliora cross-sector, probabilmente perché le stelle quiete S29 sono un campione uniforme mentre il test in-dist include casi borderline.
 
-**Recall in calo (0.416 vs 0.596 in-dist):** 262 stelle flaring Günther non vengono riconosciute in S29. Tre cause plausibili (non separabili con questo design):
+**Recall in calo (0.416 vs baseline 0.606):** confronto corretto sul modello a CROSS_LEN=14000 (stesso split regime). Il calo è −0.190 recall (−31% relativo). Tre cause plausibili (non separabili con questo design):
 
 1. **Attività stellare variabile:** alcune stelle erano attive in S1+S2 ma quiescenti in S29 — il modello ha ragione, non è un errore
-2. **Lunghezza ridotta:** 14000 vs 15918 punti = ~2 giorni in meno di coverage, meno flare osservabili
-3. **Sistematica S29:** quality mask più aggressiva (30% cadenze scartate vs ~15% in S1) → segnale di variabilità attenuato
+2. **Lunghezza ridotta:** 14000 cadenze vs baseline stesso, ma S29 ha quality mask più aggressiva (30% scartate vs ~15% in S1) → meno flare osservabili per stella
+3. **Distribution shift temporale:** pattern morfologici dei flare variano nel ciclo di attività stellare
 
-**Confronto con OOD noip≥40 (§5):** S29 ha recall 0.416 vs 0.123 OOD — molto migliore. Il distribution shift temporale è meno severo del distribution shift di popolazione (stelle quiete vs stelle attive).
+**Nota sul confronto precedente (§2 vs §17):** il confronto diretto con §2 (R=0.596, modello a 15918 punti, train su 80%) era confondente — tre variabili cambiano insieme (lunghezza, regime di training, settore). Il baseline 14k held-out risolve il confound: isola solo l'effetto del cambiamento di settore.
 
-**Max-F1 @ thresh=0.30:** P=0.941, R=0.608, F1=0.739 — quasi identico al punto max-F1 in-dist (F1=0.797 @ thresh=0.38). A parità di soglia ottimizzata, la degradazione cross-sector è solo −7% F1 relativo.
+**Confronto con OOD noip≥40 (§5):** S29 ha recall 0.416 vs 0.123 OOD — molto migliore. Il distribution shift temporale è meno severo del distribution shift di popolazione.
 
-**Nota circolarità (vedi §17 intro):** le stelle flaring sono le stesse Günther S1+S2 — questo misura consistenza temporale, non generalizzazione a nuove stelle. Il calo di recall potrebbe riflettere vera variabilità stellare piuttosto che drift del modello.
+**Max-F1 @ thresh=0.30:** P=0.941, R=0.608, F1=0.739 — identico al baseline 14k (F1=0.765 @ thresh=0.33). La degradazione cross-sector ottimizzata è solo −3% F1 assoluto.
+
+**Nota circolarità (vedi §17 intro):** le stelle flaring sono le stesse Günther S1+S2 — questo misura consistenza temporale, non generalizzazione a stelle nuove. Il calo di recall potrebbe riflettere vera variabilità stellare piuttosto che drift del modello.
 
 ---
 
@@ -628,7 +639,7 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 - [x] ~~Provenienza label~~ → chiarita (§1 Nota): label = Günther 2020, framing = selection function
 - [x] ~~Injection-recovery (§12)~~ → refatta con host in-dist (N=567): recovery 14% a Amp_rel=0.01, 69% a 0.1, 79% a 1.0; N_flares domina (1→69%, 5→87%); non-monotonicità a N=10 (707%)
 - [x] ~~FFD recovery (§13)~~ → fatta: slope FFD preservato entro 3.2% (aggregata) e 1.8% (per-stella aFFD mediana); campione RF utilizzabile per FFD aggregate
-- [ ] ~~Test cross-sector~~ → S29 in corso (§17), risultati TBD
+- [x] ~~Test cross-sector~~ → S29 completato (§17): P=0.964/R=0.416/F1=0.582 @thresh=0.5; baseline 14k held-out P=0.909/R=0.606/F1=0.727; degrado S29 = −0.190 recall vs baseline corretto
 - [x] ~~Confronto diretto con Günther et al.~~ → fatto (§15): max-F1 @ thresh=0.38 (P=0.877, R=0.731, F1=0.797); CV: P=0.919±0.019, R=0.555±0.021, F1=0.692±0.019
 - [x] ~~stella (Feinstein 2020)~~ → confronto testuale (§16): task-level diverso, complementare non competitivo
 
