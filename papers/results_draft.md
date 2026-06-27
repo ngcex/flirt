@@ -577,17 +577,43 @@ I due approcci sono **complementari, non competitivi**: stella identifica i sing
 
 **Nota tecnica lunghezza:** S29 ha 19412 cadenze raw ma ~30% scartate dal quality mask SPOC (bitmask=17087), lasciando ~13500–16000 punti utili. Solo stelle con ≥14050 punti post-NaN-removal sono incluse.
 
-### Risultati — [IN ATTESA DOWNLOAD]
+### Risultati
 
-_(Tabella da completare quando il job termina)_
+**Sample:** 896 stelle (449 flaring + 447 quiet), 226/1122 scartate (20% — lunghezza <14050 punti post-NaN).
 
-| Metrica   | S29 Cross-Sector | S1+S2 in-dist (ref §2) | S1+S2 OOD noip≥40 (ref §5) |
-| --------- | ---------------- | ---------------------- | -------------------------- |
-| Precision | TBD              | 0.959                  | 1.000                      |
-| Recall    | TBD              | 0.596                  | 0.123                      |
-| F1        | TBD              | 0.735                  | 0.219                      |
-| ROC-AUC   | TBD              | 0.922                  | 0.822                      |
-| PR-AUC    | TBD              | 0.869                  | —                          |
+| Metrica     | **S29 Cross-Sector** | S1+S2 in-dist (ref §2) | S1+S2 OOD noip≥40 (ref §5) |
+| ----------- | -------------------- | ---------------------- | -------------------------- |
+| Precision   | **0.964**            | 0.959                  | 1.000                      |
+| Recall      | **0.416**            | 0.596                  | 0.123                      |
+| F1          | **0.582**            | 0.735                  | 0.219                      |
+| ROC-AUC     | **0.879**            | 0.922                  | 0.822                      |
+| PR-AUC      | **0.899**            | 0.869                  | —                          |
+| TN/FP/FN/TP | 440/7/262/187        | 563/4/63/93            | —                          |
+
+**Curva P/R a diverse soglie:**
+
+| Threshold | P     | R     | F1        |
+| --------- | ----- | ----- | --------- |
+| 0.30      | 0.941 | 0.608 | **0.739** |
+| 0.35      | 0.947 | 0.557 | 0.701     |
+| 0.38      | 0.948 | 0.526 | 0.676     |
+| 0.50      | 0.964 | 0.416 | 0.582     |
+
+### Interpretazione
+
+**Precision stabile (0.964 vs 0.959 in-dist):** il classificatore non genera falsi positivi nemmeno su stelle di un'epoca completamente diversa — 7 FP su 447 stelle quiete (1.6%). La specificità è robusta al cambiamento temporale.
+
+**Recall in calo (0.416 vs 0.596 in-dist):** 262 stelle flaring Günther non vengono riconosciute in S29. Tre cause plausibili (non separabili con questo design):
+
+1. **Attività stellare variabile:** alcune stelle erano attive in S1+S2 ma quiescenti in S29 — il modello ha ragione, non è un errore
+2. **Lunghezza ridotta:** 14000 vs 15918 punti = ~2 giorni in meno di coverage, meno flare osservabili
+3. **Sistematica S29:** quality mask più aggressiva (30% cadenze scartate vs ~15% in S1) → segnale di variabilità attenuato
+
+**Confronto con OOD noip≥40 (§5):** S29 ha recall 0.416 vs 0.123 OOD — molto migliore. Il distribution shift temporale è meno severo del distribution shift di popolazione (stelle quiete vs stelle attive).
+
+**Max-F1 @ thresh=0.30:** P=0.941, R=0.608, F1=0.739 — quasi identico al punto max-F1 in-dist (F1=0.797 @ thresh=0.38). A parità di soglia ottimizzata, la degradazione cross-sector è solo −7% F1 relativo.
+
+**Nota circolarità (vedi §17 intro):** le stelle flaring sono le stesse Günther S1+S2 — questo misura consistenza temporale, non generalizzazione a nuove stelle. Il calo di recall potrebbe riflettere vera variabilità stellare piuttosto che drift del modello.
 
 ---
 
