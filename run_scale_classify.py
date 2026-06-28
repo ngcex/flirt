@@ -41,6 +41,15 @@ from pathlib import Path
 sys.path.insert(0, "src")
 warnings.filterwarnings("ignore")
 
+
+def _log(*args, **kwargs):
+    """print() wrapper that silently ignores closed-stdout errors (nohup/background)."""
+    try:
+        print(*args, **kwargs)
+    except (OSError, ValueError):
+        pass
+
+
 import numpy as np
 import pandas as pd
 import joblib
@@ -99,21 +108,66 @@ def parse_args():
 
 
 def load_tic_list(tic_list_path, sectors):
-    """Return list of (TIC, preferred_sector_or_None) to classify."""
+    """Return list of (TIC, preferred_sector) pairs to classify.
+
+    If tic_list_path has a 'sector' column, each row becomes one (TIC, sector)
+    task — correct for a mission catalog where the unit is (star, sector).
+    If only a TIC column is present, sector=None triggers the first-available
+    search (legacy mode, only for targeted reruns).
+    Default (no --tic-list): MIT per-sector 2-min target lists for each sector
+    in --sectors; produces authoritative (TIC, sector) pairs.
+    """
     if tic_list_path:
         df = pd.read_csv(tic_list_path)
-        col = [c for c in df.columns if c.upper() == "TIC"][0]
-        tics = df[col].astype(int).unique().tolist()
-        return [(t, None) for t in tics]
+        cols_upper = {c.upper(): c for c in df.columns}
+        tic_col = cols_upper.get("TICID") or cols_upper.get("TIC")
+        if tic_col is None:
+            raise ValueError(f"CSV must have a TIC or TICID column: {list(df.columns)}")
+        sec_col = cols_upper.get("SECTOR")
+        if sec_col:
+            tasks = list(
+                zip(df[tic_col].astype(int).tolist(), df[sec_col].astype(int).tolist())
+            )
+            _log(
+                f"Loaded {len(tasks):,} (TIC, sector) pairs from {tic_list_path}",
+                flush=True,
+            )
+        else:
+            tics = df[tic_col].astype(int).unique().tolist()
+            tasks = [(t, None) for t in tics]
+            _log(
+                f"Loaded {len(tasks):,} TICs (no sector column) from {tic_list_path}",
+                flush=True,
+            )
+        return tasks
 
-    # Default: Yang 2023 table2 — covers S1-S30 only; see module docstring
-    cat_path = Path("data/catalogs/yang2023_table2.csv")
-    if not cat_path.exists():
-        raise FileNotFoundError(f"Yang catalog not found: {cat_path}")
-    cat = pd.read_csv(cat_path)
-    tics = cat["TIC"].astype(int).unique().tolist()
-    print(f"Loaded {len(tics):,} TICs from Yang 2023 catalog (S1-S30 only)", flush=True)
-    return [(t, None) for t in tics]
+    # Default: MIT 2-min per-sector target lists — authoritative SPOC 2-min population
+    import urllib.request
+
+    tasks = []
+    for sec in sorted(sectors):
+        url = (
+            f"https://tess.mit.edu/public/target_lists/2m/all_targets_S{sec:03d}_v1.csv"
+        )
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                lines = r.read().decode().splitlines()
+            for line in lines:
+                if line.startswith("#") or line.startswith("TICID"):
+                    continue
+                parts = line.split(",")
+                if parts and parts[0].strip().isdigit():
+                    tasks.append((int(parts[0].strip()), sec))
+        except Exception as e:
+            _log(
+                f"  Warning: could not fetch MIT target list for S{sec}: {e}",
+                flush=True,
+            )
+    _log(
+        f"Loaded {len(tasks):,} (TIC, sector) pairs from MIT 2-min lists (S{min(sectors)}–S{max(sectors)})",
+        flush=True,
+    )
+    return tasks
 
 
 # ── Download + preprocess (one lightcurve) ────────────────────────────────────
@@ -205,12 +259,14 @@ def checkpoint_path(out_path: str) -> str:
 
 
 def load_checkpoint(ckpt_path: str) -> tuple[list[dict], set]:
-    """Return (saved_rows, set_of_attempted_TICs) from checkpoint."""
+    """Return (saved_rows, set_of_attempted_(TIC,sector) pairs) from checkpoint."""
     if os.path.exists(ckpt_path):
         try:
             df = pd.read_parquet(ckpt_path)
             rows = df.to_dict("records")
-            attempted = set(df["TIC"].astype(int).tolist())
+            attempted = set(
+                zip(df["TIC"].astype(int).tolist(), df["sector"].astype(int).tolist())
+            )
             return rows, attempted
         except Exception:
             pass
@@ -237,25 +293,25 @@ def main():
     )
     ckpt_path = checkpoint_path(out_path)
 
-    print(f"Sectors: {sorted(sectors)}", flush=True)
-    print(f"Workers: {args.workers}", flush=True)
-    print(f"Threshold: {args.threshold}", flush=True)
-    print(f"Output: {out_path}", flush=True)
+    _log(f"Sectors: {sorted(sectors)}", flush=True)
+    _log(f"Workers: {args.workers}", flush=True)
+    _log(f"Threshold: {args.threshold}", flush=True)
+    _log(f"Output: {out_path}", flush=True)
 
     # Load model once (trusted internal file — see module docstring)
-    print(f"Loading model: {MODEL_PATH}", flush=True)
+    _log(f"Loading model: {MODEL_PATH}", flush=True)
     model = joblib.load(MODEL_PATH)
 
     # Build task list
     tasks = load_tic_list(args.tic_list, sectors)
-    print(f"Total TICs to classify: {len(tasks):,}", flush=True)
+    _log(f"Total (TIC, sector) tasks: {len(tasks):,}", flush=True)
 
-    # Resume: skip TICs already attempted (success OR failure)
-    all_rows, attempted_tics = load_checkpoint(ckpt_path)
-    if attempted_tics:
-        tasks = [(t, s) for t, s in tasks if t not in attempted_tics]
-        print(
-            f"Resuming: {len(attempted_tics):,} attempted, {len(tasks):,} remaining",
+    # Resume: skip (TIC, sector) pairs already attempted (success OR failure)
+    all_rows, attempted_pairs = load_checkpoint(ckpt_path)
+    if attempted_pairs:
+        tasks = [(t, s) for t, s in tasks if (t, s) not in attempted_pairs]
+        _log(
+            f"Resuming: {len(attempted_pairs):,} attempted, {len(tasks):,} remaining",
             flush=True,
         )
 
@@ -315,7 +371,7 @@ def main():
                 rate = n_processed / elapsed if elapsed > 0 else 0
                 remaining = len(tasks) - n_processed
                 eta_h = remaining / rate / 3600 if rate > 0 else float("inf")
-                print(
+                _log(
                     f"  {n_processed:,}/{len(tasks):,} | "
                     f"ok={n_ok:,} failed={n_failed:,} | "
                     f"{rate:.1f} stars/s | ETA {eta_h:.1f}h",
@@ -331,16 +387,16 @@ def main():
     df_out.to_parquet(out_path, index=False)
 
     n_flare = int(df_out["pred"].sum())
-    print(
+    _log(
         f"\nDone: {len(df_out):,} classified, {n_flare:,} predicted flaring "
         f"({100 * n_flare / max(len(df_out), 1):.1f}%)",
         flush=True,
     )
-    print(f"Saved: {out_path}", flush=True)
+    _log(f"Saved: {out_path}", flush=True)
 
     if os.path.exists(ckpt_path):
         os.remove(ckpt_path)
-        print("Checkpoint removed.", flush=True)
+        _log("Checkpoint removed.", flush=True)
 
 
 if __name__ == "__main__":
