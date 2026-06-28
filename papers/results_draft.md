@@ -665,6 +665,8 @@ Max-F1 = 0.759 @ thresh=0.30 vs baseline max-F1 = 0.734 (+3.4% — stabile cross
 
 **Specificità=0.968 su n=156** (stelle Flare=No Yang con dati SPOC 2-min disponibili). La specificità è robusta rispetto alla bassa prevalenza dei negativi. Il subset copre stelle più fredde/più deboli rispetto al pool Yang totale: la specificità reale sull'intera popolazione Yang Flare=No potrebbe differire.
 
+**Robustezza Teff — il classificatore non è un proxy di tipo stellare.** Controllo post-hoc su table2 Yang: i positivi hanno Teff mediana 3.471 K (M dwarf, coerente con la distribuzione Günther), i negativi sopravvissuti 5.473 K (G/K dwarf). Potenzialmente il modello potrebbe separare per tipo stellare anziché per attività flare. Verifica: il 74.8% dei negativi cade nel range Teff 5°–95° percentile dei positivi (3.004–6.254 K), il che indica ampio overlap. Il ROC-AUC=0.882 non è attribuibile a una separazione banale per Teff.
+
 **Confronto con S29:** ROC-AUC CVZ Nord (0.882) > ROC-AUC S29 (0.865) — il modello generalizza meglio a stelle nuove che a stelle Günther ri-osservate in anno 3 (S29), dove il calo è dominato da variabilità stellare intrinseca nel tempo. Questo è consistente con il framing: il distribution shift temporale intra-stella (S29) è distinto dal distribution shift di popolazione (CVZ Nord).
 
 ---
