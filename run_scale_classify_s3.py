@@ -65,7 +65,7 @@ CROSS_LEN = 14000
 HEAD_CUT = 50
 MIN_NEEDED = CROSS_LEN + HEAD_CUT
 MODEL_PATH = "models/minirocket_RF_cross_sector.joblib"
-CHECKPOINT_INTERVAL = 200
+CHECKPOINT_INTERVAL = 1000
 CLASSIFY_BATCH = 512
 S3_BUCKET = "stpubdata"
 S3_PREFIX = "tess/public/tid"
@@ -171,6 +171,7 @@ def _fetch_one_s3(tic: int, sector: int, fs) -> tuple:
     directory and find the *_lc.fits file rather than constructing the full name.
     """
     import astropy.io.fits as fits
+    from io import BytesIO
 
     dirpath = f"{S3_BUCKET}/{s3_tic_dir(tic, sector)}"
     try:
@@ -178,10 +179,10 @@ def _fetch_one_s3(tic: int, sector: int, fs) -> tuple:
         lc_files = [f for f in files if f.endswith("_lc.fits")]
         if not lc_files:
             return tic, None, None
-        with fs.open(lc_files[0], "rb") as f:
-            with fits.open(f, memmap=False) as hdul:
-                lc = hdul[1].data
-                flux = lc["PDCSAP_FLUX"].astype(np.float32)
+        # cat_file() = single bulk GET (~0.24s) vs open() streaming (~1.73s)
+        data = fs.cat_file(lc_files[0])
+        with fits.open(BytesIO(data), memmap=False) as hdul:
+            flux = hdul[1].data["PDCSAP_FLUX"].astype(np.float32)
         flux = flux[~np.isnan(flux)]
         if len(flux) < MIN_NEEDED:
             return tic, None, None
