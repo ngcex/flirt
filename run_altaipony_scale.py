@@ -217,6 +217,33 @@ def main():
     _log(f"Done in {elapsed_total/3600:.1f}h — writing output")
 
     events = pd.DataFrame(all_rows)
+
+    # Star-level summary — one row per (TIC, sector), includes stars with 0 flares.
+    # This is the denominator for flare-rate calculations (flareless stars live here, not in events parquet).
+    star_df = events.drop_duplicates(subset=["TIC", "sector"])[
+        ["TIC", "sector", "prob_mr", "status", "n_flares"]
+    ].copy()
+    if "tstart" in events.columns:
+        robust_tics = set(
+            zip(
+                events.loc[
+                    (events.ampl_rec >= AMPL_MIN) & (events.ampl_rec <= AMPL_MAX), "TIC"
+                ],
+                events.loc[
+                    (events.ampl_rec >= AMPL_MIN) & (events.ampl_rec <= AMPL_MAX),
+                    "sector",
+                ],
+            )
+        )
+        star_df["has_robust_flare"] = [
+            (r.TIC, r.sector) in robust_tics for r in star_df.itertuples()
+        ]
+    else:
+        star_df["has_robust_flare"] = False
+    stars_path = args.output.replace(".parquet", "_stars.parquet")
+    star_df.to_parquet(stars_path, index=False)
+    _log(f"Stars saved: {stars_path}  ({len(star_df):,} rows — denominator for rates)")
+
     # Separate status rows from event rows
     has_tstart = "tstart" in events.columns
     if has_tstart:
@@ -233,9 +260,8 @@ def main():
         _log("No events detected — all stars had 0 flares or failed")
 
     # Summary
-    status_df = events.drop_duplicates(subset=["TIC", "sector"])
-    n_ok = int((status_df.status == "ok").sum())
-    n_failed = int((~status_df.status.isin(["ok", "noise_est_failed"])).sum())
+    n_ok = int((star_df.status == "ok").sum())
+    n_failed = int((~star_df.status.isin(["ok", "noise_est_failed"])).sum())
     _log(f"Stars OK: {n_ok:,} | Failed: {n_failed:,}")
     _log(f"Checkpoint at: {ckpt_path}")
 
