@@ -753,6 +753,78 @@ I 13,048 "novel" non sono necessariamente falsi positivi: Yang potrebbe non aver
 
 ---
 
+## 20. AltaiPony — Validazione novel detections e strategia missione completa
+
+### Contesto
+
+Il classificatore MiniRocket+RF identifica _stelle_ flaring (label binaria per settore), non _eventi_ individuali. AltaiPony (Ilin 2021, JOSS 6, 2845) esegue event-level detection a partire dalle lightcurve: fornisce start/stop time, ampiezza relativa, durata, e equivalent duration (ED) per ogni flare. Le due pipeline sono complementari e si compongono in sequenza:
+
+1. MiniRocket+RF → selezione delle stelle candidate (pred=1) → ~7% della missione
+2. AltaiPony → detection eventi sui candidati → catalogo eventi con caratterizzazione energetica
+
+### Validazione spike: 5 novel detections (S1-30)
+
+Pipeline in-memory testata su 5 TIC novel ad alta probabilità (pred=1 MiniRocket, Yang=No, held-out — mai visti in training):
+
+**Metodo (smoke test):** `cat_file() → BytesIO → FITS → FlareLightCurve(time, flux, flux_err)` — zero scritture su disco, bypass del lightkurve cache. Detrend `savgol` default, `find_flares(sigma=None, N1=3, N2=2, N3=3)`. **Nota:** sigma=None usa flux_err (scatter formale), non lo scatter locale del detrended curve — soglia sottostimata, tendenza a over-detect. Detrending canonico (`custom_detrending`) rimandato al run definitivo ≥200 TIC.
+
+| TIC       | Sector | prob MR | AltaiPony flares | max ampl |
+| --------- | ------ | ------- | ---------------- | -------- |
+| 80427866  | S2     | 0.900   | **14**           | 0.036    |
+| 364327160 | S2     | 0.886   | **1**            | 0.007    |
+| 388131944 | S2     | 0.884   | 0                | —        |
+| 57109056  | S24    | 0.874   | **1**            | 0.002    |
+| 179034959 | S5     | 0.858   | **9**            | 0.261    |
+
+**Risultato: smoke test della pipeline in-memory — confermato end-to-end.** La path `cat_file() → BytesIO → FlareLightCurve → detrend('savgol') → find_flares` funziona direttamente da array numpy senza che lightkurve scriva FITS su disco. 4 TIC su 5 mostrano ≥1 candidato flare (25 eventi totali), ma questo spike ha usato `savgol` di default e `sigma=None` (usa flux_err come scatter locale), non il `custom_detrending` canonico di Ilin & Poppenhäger 2022 che rimuove anche la modulazione rotazionale residua. I candidati a bassa ampiezza — TIC 364327160 (1 evento, ampl=0.007) e TIC 57109056 (1 evento, ampl=0.002) — sono probabili artefatti di modulazione residua, non flare autentici; i segnali robusti sono i due multi-evento (TIC 80427866: 14 eventi @0.036; TIC 179034959: 9 eventi @0.261). La quantificazione bonafide richiede il detrending canonico e sigma locale, su campione ≥200 TIC (v. §TODO).
+
+### Metodologia AltaiPony (da citare nel paper)
+
+**Detrending** (`custom_detrending` / `savgol`, Ilin & Poppenhäger 2022, MNRAS 513):
+
+1. Cubic spline su 30h averaged anchor points (ordine 3) — rimuove trend long-term e modulazione starspot
+2. Sottrazione iterativa di sine wave — rimuove variabilità rotazionale residua
+3. Due filtri Savitzky-Golay sequenziali: finestre 6h poi 3h
+4. Sigma clipping iterativo a max_sigma=2.5, longdecay=6, pad=3
+
+**find_flares** (default Ilin 2021, JOSS):
+
+- N1=3 (punti devono essere ≥N1×σ sopra scatter locale)
+- N2=2 (devono anche superare N2×σ + flux_err)
+- N3=3 (minimo 3 punti consecutivi)
+- minsep=3 (separazione minima tra due candidati)
+- sigma=None → usa flux_err come scatter locale
+
+**Equivalent duration:** ED = ∫ (F_flare/F_0) dt [s] — integrazione numerica sulla durata del flare; energia TESS = L_quiescent × ED.
+
+**Injection-recovery** (`sample_flare_recovery`): ampiezze ∈ [σ, 5σ], durate 4–30 min; recovery >80% per SNR≥5 (Poyatos et al. 2026, arXiv:2510.15453).
+
+**Citazioni chiave:**
+
+- Ilin (2021) JOSS 6(62), 2845 — tool, parametri, injection-recovery
+- Ilin et al. (2021) A&A 645, A42 — prima applicazione su K2
+- Ilin & Poppenhäger (2022) MNRAS 513 — `custom_detrending` TESS, pipeline TESS 2-min canonica
+- Ilin et al. (2021) MNRAS 507, stab2159 — TESS 2-min con injection-recovery
+
+### Nota ambiente
+
+AltaiPony 2.1.2 richiede numpy<2 per `k2sc` (il quale importa `numpy.linalg.linalg.LinAlgError`, rimosso in numpy≥2). Richiede un venv separato dal classificatore (`/tmp/altaipony_venv`) con patch su `k2sc/detrender.py`. Non installare in `.venv` del classifier — rischio downgrade deps in produzione.
+
+### Piano scaling AltaiPony post-S96
+
+Obiettivo: catalogo eventi flare su tutte le stelle pred=1 della missione completa (~130K candidate su S1-96 atteso).
+
+**Pipeline scalabile** (ThreadPoolExecutor, stessa disciplina del classifier):
+
+1. Prendi `scale_s3_S1-96.parquet` → filtra pred=1
+2. Per ogni (TIC, sector): `cat_file → BytesIO → FlareLightCurve → detrend → find_flares`
+3. Salva solo il DataFrame `flares` (pochi KB per stella) — zero flux su disco
+4. Output: `flare_events_S1-96.parquet` con colonne (TIC, sector, tstart, tstop, ampl_rec, dur, ed_rec)
+
+Stima storage: ~130K × ~20 eventi medi × ~100 bytes/riga ≈ **260 MB** — abbondantemente sotto il cap.
+
+---
+
 ## 14. TODO per il paper
 
 ### Analisi da fare
@@ -769,6 +841,9 @@ I 13,048 "novel" non sono necessariamente falsi positivi: Yang potrebbe non aver
 - [x] ~~Confronto diretto con Günther et al.~~ → fatto (§15): max-F1 @ thresh=0.38 (P=0.877, R=0.731, F1=0.797); CV: P=0.919±0.019, R=0.555±0.021, F1=0.692±0.019
 - [x] ~~stella (Feinstein 2020)~~ → confronto testuale (§16): task-level diverso, complementare non competitivo
 - [x] ~~Catalogo mission-scale S1–S30~~ → (§19) 465,668 (TIC,sector), 28 settori, held-out recall Yang=0.609 @0.30, 13,048 novel detections, S3+S8 esclusi (lightcurve <14,050 punti, sotto MIN_NEEDED)
+- [ ] Catalogo mission-scale S31–S96 → in corso (PID 24272, ETA ~65h, 1,005,221 task)
+- [ ] AltaiPony event-level su novel detections S1-30 (spike OK: 4/5 TIC → 25 eventi, §20) → da scalare a campione >200 per §20 definitivo
+- [ ] Merge S1-30 + S31-96 → scale_s3_S1-96.parquet → AltaiPony su ~130K pred=1
 
 ### Figure
 
