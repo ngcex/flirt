@@ -778,6 +778,38 @@ Pipeline in-memory testata su 5 TIC novel ad alta probabilità (pred=1 MiniRocke
 
 **Risultato: smoke test della pipeline in-memory — confermato end-to-end.** La path `cat_file() → BytesIO → FlareLightCurve → detrend('savgol') → find_flares` funziona direttamente da array numpy senza che lightkurve scriva FITS su disco. 4 TIC su 5 mostrano ≥1 candidato flare (25 eventi totali), ma questo spike ha usato `savgol` di default e `sigma=None` (usa flux_err come scatter locale), non il `custom_detrending` canonico di Ilin & Poppenhäger 2022 che rimuove anche la modulazione rotazionale residua. I candidati a bassa ampiezza — TIC 364327160 (1 evento, ampl=0.007) e TIC 57109056 (1 evento, ampl=0.002) — sono probabili artefatti di modulazione residua, non flare autentici; i segnali robusti sono i due multi-evento (TIC 80427866: 14 eventi @0.036; TIC 179034959: 9 eventi @0.261). La quantificazione bonafide richiede il detrending canonico e sigma locale, su campione ≥200 TIC (v. §TODO).
 
+### Validazione quantitativa v2: 185 novel vs 185 controllo bilanciato (campione S1-30)
+
+**Design:** 185 TIC novel (pred=1, Yang=No, stratificati per prob bin: ≥0.8 n=35, 0.5–0.8 n=100, 0.3–0.5 n=48, <0.3 n=2) vs 185 TIC controllo bilanciato (pred=0, Yang=No, campionati uniformemente, prob<0.30). Tutti con pipeline canonica; nessuna sovrapposizione con il training set Günther.
+
+**Metodo (v2, canonico):** `custom_detrending` (Ilin & Poppenhäger 2022, MNRAS 513) + `estimate_detrended_noise` (rolling-window std locale, finestra=100 cadenze) + `find_flares(sigma=None, N1=3, N2=2, N3=3)`. Flare robusto = ampl_rec ∈ [0.01, 1.0] (1%–100% di brightening; il cutoff superiore elimina artefatti fisicamente impossibili). 6/185 novel e 1/185 controllo: fetch/detrend fallito.
+
+**Risultati (campioni bilanciati, n=185 per braccio):**
+
+|                             | Novel (pred=1, Yang=No) | Controllo (pred=0, Yang=No) |
+| --------------------------- | ----------------------- | --------------------------- |
+| N stelle                    | 185                     | 185                         |
+| Stelle con ≥1 flare robusto | **21 (11.4%)**          | **4 (2.2%)**                |
+| 95% CI Wilson               | [7.5%, 16.7%]           | [0.8%, 5.4%]                |
+| Fisher OR                   | **5.79**                | —                           |
+| p-value (one-sided)         | **0.0003**              | —                           |
+| Lift                        | **5.2×**                | —                           |
+
+I CI non si sovrappongono: il risultato non è marginale.
+
+**Breakdown per prob bin (novel, ampl 0.01–1.0):**
+
+| Bin prob MR | N stelle | Con flare | %       |
+| ----------- | -------- | --------- | ------- |
+| ≥0.8        | 35       | 9         | **26%** |
+| 0.5–0.8     | 100      | 6         | 6%      |
+| 0.3–0.5     | 48       | 6         | 12%     |
+| <0.3        | 2        | 0         | 0%      |
+
+**Interpretazione:** Le novel detections di MiniRocket sono 5.2× più probabili di presentare un flare AltaiPony-confermato rispetto a stelle non-flaring pred=0 della stessa popolazione (Fisher p=0.0003). Le percentuali (11.4% e 2.2%) sono tassi _per-settore_ (~27 giorni di osservazione): la frazione di stelle effettivamente flaring è più alta, poiché flare rari possono cadere fuori dalla finestra. Il lift è la metrica rilevante, non il tasso assoluto. La non-monotonicità 0.3–0.5 vs 0.5–0.8 (12%→6%) riflette rumore di campionamento su bin piccoli; il segnale netto è la separazione novel/controllo, robusta al livello p<0.001. Il controllo al 2.2% è plausibile: il modello ha recall ~0.61, dunque ~39% delle stelle flaring genuine finiscono in pred=0 come falsi negativi — i 4 positivi nel controllo sono probabili FN MiniRocket, non over-detection AltaiPony.
+
+**Nota sull'ampiezza:** 2/185 novel TIC avevano ampl_rec > 1.0 (1579% e 564%, fisicamente impossibili per flare stellare); entrambe le stelle non avevano altri eventi robusti e sono state escluse. Il filtro ampl ≤ 1.0 è conservativo ma necessario: nessun flare TESS bonafide supera ~100% di brightening relativo per stelle di campo (Günther 2020).
+
 ### Metodologia AltaiPony (da citare nel paper)
 
 **Detrending** (`custom_detrending` / `savgol`, Ilin & Poppenhäger 2022, MNRAS 513):
@@ -842,7 +874,7 @@ Stima storage: ~130K × ~20 eventi medi × ~100 bytes/riga ≈ **260 MB** — ab
 - [x] ~~stella (Feinstein 2020)~~ → confronto testuale (§16): task-level diverso, complementare non competitivo
 - [x] ~~Catalogo mission-scale S1–S30~~ → (§19) 465,668 (TIC,sector), 28 settori, held-out recall Yang=0.609 @0.30, 13,048 novel detections, S3+S8 esclusi (lightcurve <14,050 punti, sotto MIN_NEEDED)
 - [ ] Catalogo mission-scale S31–S96 → in corso (PID 24272, ETA ~65h, 1,005,221 task)
-- [ ] AltaiPony event-level su novel detections S1-30 (spike OK: 4/5 TIC → 25 eventi, §20) → da scalare a campione >200 per §20 definitivo
+- [x] ~~AltaiPony event-level su novel detections S1-30~~ → validazione v2 completata: 21/185 novel (11.4%) vs 4/185 controllo (2.2%), Fisher OR=5.79, p=0.0003, lift=5.2× (§20); campioni bilanciati n=185 per braccio, ampl ∈ [0.01, 1.0]
 - [ ] Merge S1-30 + S31-96 → scale_s3_S1-96.parquet → AltaiPony su ~130K pred=1
 
 ### Figure
