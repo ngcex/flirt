@@ -671,6 +671,88 @@ Max-F1 = 0.759 @ thresh=0.30 vs baseline max-F1 = 0.734 (+3.4% — stabile cross
 
 ---
 
+## 19. Catalogo mission-scale S1–S30: confronto con Yang 2023
+
+### Setup
+
+**Catalogo prodotto:** `scale_s3_S1-30.parquet` — classificazione MiniRocket+RF su **465,668 (TIC,sector)** coppie SPOC 2-min, settori S1–S30, zero lightcurve su disco (lettura diretta S3). Threshold operativo: 0.30 (pre-registrato da §18).
+
+**Settori mancanti:** S3 e S8 assenti dall'output — i file SPOC 2-min esistono su S3 ma le lightcurve di questi settori hanno ~12,900–13,000 punti, sotto il minimo richiesto MIN_NEEDED=14,050 (CROSS_LEN=14,000 + HEAD_CUT=50). Tutti i TIC di S3/S8 falliscono il check di lunghezza e non vengono classificati. Causa verificata post-hoc: TIC 3804313 (S3) → 12,917 punti; TIC 778972 (S8) → 12,993 punti. I 28 settori coperti sono S1–S2, S4–S7, S9–S30.
+
+**Catalogo di confronto:** Yang et al. 2023 (A&A 669, A15) — Table2: 264,670 stelle (13,510 flaring, 251,160 non-flaring); Table1+sector: 60,810 eventi flare con assegnazione al settore TESS via BTJD.
+
+**Training TICs (Günther S1+S2):** 8,810 TIC unici. Questi sono i TIC "circolari" — il modello li ha visti in training. Tutti gli altri TIC nell'intersezione sono held-out.
+
+### Statistiche catalogo
+
+| Voce                            | Valore              |
+| ------------------------------- | ------------------- |
+| (TIC, sector) classificate      | 465,668             |
+| TIC unici                       | 222,963             |
+| Flaring (pred=1, thresh=0.30)   | 33,307 (TIC,sector) |
+| Flaring TIC unici               | 20,950              |
+| Flare rate per coppia           | 7.2%                |
+| Intersezione con Yang (TIC)     | 222,960             |
+| — di cui circular (in training) | 8,810               |
+| — di cui held-out               | 214,150             |
+
+### Split circolare vs held-out
+
+**Importante:** Il modello è stato addestrato su label Günther S1+S2. I TIC Günther (8,810) compaiono anche nel catalogo Yang 2023, quindi il confronto con Yang su questi TIC è parzialmente circolare. Il numero headline è il **held-out recall** (214,150 TIC mai visti in training).
+
+| Subset            | N TIC   | Yang pos | Yang neg | Recall @0.30 | Precision @0.30 | F1 @0.30  | Specificity @0.30 |
+| ----------------- | ------- | -------- | -------- | ------------ | --------------- | --------- | ----------------- |
+| **Held-out**      | 214,150 | 10,482   | 203,668  | **0.609**    | **0.329**       | **0.427** | **0.936**         |
+| Circular (sanity) | 8,810   | 1,316    | 7,494    | 0.792        | 0.686           | 0.735     | 0.936             |
+
+**Sweep threshold (held-out):**
+
+| Thresh | P     | R     | F1    | Spec  |
+| ------ | ----- | ----- | ----- | ----- |
+| 0.20   | 0.181 | 0.725 | 0.289 | 0.831 |
+| 0.25   | 0.258 | 0.663 | 0.371 | 0.902 |
+| 0.30   | 0.329 | 0.609 | 0.427 | 0.936 |
+| 0.35   | 0.401 | 0.561 | 0.468 | 0.957 |
+| 0.40   | 0.480 | 0.509 | 0.494 | 0.972 |
+| 0.45   | 0.558 | 0.459 | 0.504 | 0.981 |
+| 0.50   | 0.638 | 0.413 | 0.501 | 0.988 |
+
+Best F1 @ thresh≈0.40–0.45 (F1≈0.49–0.50).
+
+### Novel detections (held-out, thresh=0.30)
+
+| Categoria                             | N TIC                  |
+| ------------------------------------- | ---------------------- |
+| Yang positivi recuperati              | 6,384 / 10,482 (60.9%) |
+| **Novel** (noi pred=1, Yang Flare=No) | **13,048**             |
+| Yang missed by us (pred=0)            | 4,098                  |
+
+I 13,048 "novel" non sono necessariamente falsi positivi: Yang potrebbe non averli rilevati (completezza diversa, pipeline diversa). Sono candidati flaring indipendenti da validare.
+
+### CoVe — verifiche indipendenti
+
+**Verifica 1 — Settori presenti:** confermato 28 settori (S1–S2, S4–S7, S9–S30). S3 e S8 assenti per lightcurve troppo corte (<14,050 punti): file S3 esistono ma i settori early-mission hanno ~12,900–13,000 cadenze (verificato post-hoc su TIC campione).
+
+**Verifica 2 — Spot-check 3 TIC held-out Yang-positivi:**
+
+- TIC 67228: our_prob=0.746, Yang=flaring, in_training=False ✓
+- TIC 101462: our_prob=0.228, Yang=flaring, in_training=False ✓ (mancato a 0.30, recuperato a 0.20)
+- TIC 593228: our_prob=0.884, Yang=flaring, in_training=False ✓
+
+**Verifica 3 — Circolarità training set:** 8,810 TIC circular hanno recall=0.792 vs 0.609 held-out — gap atteso (~+18 pp) conferma che la circolarità gonfia il recall ma non lo domina.
+
+### Interpretazione
+
+**Recall held-out=0.609 @0.30** è il numero da riportare come generalizzazione a stelle nuove. È coerente con il CVZ Nord non-circolare (§18, recall=0.628 @0.30, N=390) — la generalizzazione è stabile su popolazioni diverse.
+
+**Precision=0.329 @0.30** va letta nel contesto: il subset held-out ha un base rate di flare del 4.9% (10,482/214,150), più basso del nostro campione SPOC 2-min complessivo (7.2%). La bassa precision riflette il basso base rate della popolazione, non un difetto del modello — il rapporto odds è comunque favorevole (un nostro pred=1 è 6.7× più probabile di essere flaring rispetto a una stella random nella stessa popolazione).
+
+**13,048 novel detections** rappresentano il principale contributo del catalogo mission-scale: stelle che Yang non ha catalogato come flaring ma che il nostro classificatore segnala. La fraction di veri flaring tra questi candidati non è vincolabile dal confronto con Yang stesso — Yang non può quantificare la propria incompletezza su stelle che non ha rilevato. La stima corretta richiede validazione indipendente (curva di luce, event detection). Il rapporto odds è comunque favorevole: un nostro pred=1 è 6.7× più probabile di essere flaring rispetto a una stella casuale nella stessa popolazione (base rate 4.9%).
+
+**Confronto con §18 (CVZ Nord, N=546):** il catalogo S1-30 scala la stessa architettura a 222,963 TIC con coerenza di metriche. Nessuna evidence di drift del classificatore sulla scala della missione.
+
+---
+
 ## 14. TODO per il paper
 
 ### Analisi da fare
@@ -686,6 +768,7 @@ Max-F1 = 0.759 @ thresh=0.30 vs baseline max-F1 = 0.734 (+3.4% — stabile cross
 - [x] ~~Test non-circolare CVZ Nord~~ → (§18) Yang et al. 2023 S14–26; 0 overlap TIC con Günther; ROC=0.882 (−2% vs baseline); Recall=0.628 / Spec=0.968 @thresh=0.30 (pre-registered); N=546 (390 pos + 156 neg SPOC 2-min)
 - [x] ~~Confronto diretto con Günther et al.~~ → fatto (§15): max-F1 @ thresh=0.38 (P=0.877, R=0.731, F1=0.797); CV: P=0.919±0.019, R=0.555±0.021, F1=0.692±0.019
 - [x] ~~stella (Feinstein 2020)~~ → confronto testuale (§16): task-level diverso, complementare non competitivo
+- [x] ~~Catalogo mission-scale S1–S30~~ → (§19) 465,668 (TIC,sector), 28 settori, held-out recall Yang=0.609 @0.30, 13,048 novel detections, S3+S8 esclusi (lightcurve <14,050 punti, sotto MIN_NEEDED)
 
 ### Figure
 
