@@ -1,12 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this software or catalogue, please cite it as below."
 type: software
-title: "TESS ROCKET-based Flare Catalogue"
+title: "FLIRT: Flare Identification via Rocket Transform"
 abstract: >
-  Mission-wide stellar flare detection across TESS Sectors 1–96 using
-  MiniRocket (ROCKET family) + Random Forest on 2-minute cadence SPOC light curves.
-  Produces a catalogue of 232,187 robust flare events from 11,303 flaring
-  stars across 97,459 surveyed targets.
+  FLIRT is a mission-wide stellar flare pipeline for TESS Sectors 1–96.
+  It combines the MiniRocket time-series transform (ROCKET family) with a
+  Random Forest classifier for fast triage, followed by AltaiPony for
+  event-level detection. Produces 232,187 robust flare events from 11,303
+  flaring stars across 97,459 surveyed targets.
 authors:
   - family-names: Cesare
     given-names: "N. G."
@@ -14,15 +15,16 @@ authors:
     affiliation: >
       Gruppo Astrofili Catanesi "Guido Ruggieri",
       Via Milo 28, I-95124 Catania, Italy
-repository-code: "https://github.com/ngcex/tess-flare-catalog"
+repository-code: "https://github.com/ngcex/flirt"
 license: MIT
 version: "1.0.0"
 date-released: "2025-01-01"
 preferred-citation:
   type: article
   title: >
-    A ROCKET-based classifier for stellar flares in TESS:
-    11,303 flaring stars across 96 sectors
+    FLIRT: Flare Identification via Rocket Transform —
+    a mission-wide TESS stellar flare pipeline and catalogue
+    across 96 sectors
   authors:
     - family-names: Cesare
       given-names: "N. G."

@@ -1,9 +1,9 @@
-# TESS ROCKET-based Flare Catalogue [DRAFT]
+# FLIRT — Flare Identification via Rocket Transform [DRAFT]
 
-Mission-wide stellar flare detection across TESS Sectors 1–96 using
-MiniRocket (ROCKET family) + Random Forest on 2-minute cadence SPOC light curves.
+Mission-wide stellar flare pipeline for TESS Sectors 1–96:
+MiniRocket (ROCKET family) + Random Forest triage → AltaiPony event detection.
 
-**Paper:** _A ROCKET-based classifier for stellar flares in TESS: 11,303 flaring stars across 96 sectors_ [DRAFT] — N. G. Cesare (Gruppo Astrofili Catanesi) — submitted to MNRAS.
+**Paper:** _FLIRT: Flare Identification via Rocket Transform — a mission-wide TESS stellar flare pipeline and catalogue across 96 sectors_ [DRAFT] — N. G. Cesare (Gruppo Astrofili Catanesi "Guido Ruggieri", Catania, Italy) — submitted to MNRAS.
 
 **Catalogue:** `data/processed/flare_events_S1-96.parquet` (232,187 robust flare events,
 97,459 denominator stars)
@@ -17,8 +17,8 @@ MiniRocket (ROCKET family) + Random Forest on 2-minute cadence SPOC light curves
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # Clone and set up environment (all dependencies pinned in uv.lock)
-git clone https://github.com/ngcex/tess-flare-catalog
-cd tess-flare-catalog
+git clone https://github.com/ngcex/flirt
+cd flirt
 uv sync
 
 # Classify a single sector (streams FITS from STScI S3 — no local download)
@@ -116,10 +116,11 @@ Step 5 (`run_altaipony_scale.py`) uses the altaipony venv.
 If you use this catalogue or code, please cite:
 
 ```bibtex
-@article{ngcex2025tess,
-  author  = {Cecere, N.},
-  title   = {A MiniRocket Classifier for Stellar Flares in TESS:
-             11,303 Flaring Stars across 96 Sectors},
+@article{cesare2025flirt,
+  author  = {Cesare, N. G.},
+  title   = {{FLIRT}: Flare Identification via Rocket Transform ---
+             a mission-wide {TESS} stellar flare pipeline and catalogue
+             across 96 sectors},
   journal = {Monthly Notices of the Royal Astronomical Society},
   year    = {2025},
   note    = {submitted}

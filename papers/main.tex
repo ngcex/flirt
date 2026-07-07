@@ -1,6 +1,6 @@
 %%
 %% MNRAS-formatted paper
-%% MiniRocket+RF TESS flare classifier + AltaiPony mission-wide catalog S1-S96
+%% FLIRT: Flare Identification via Rocket Transform — TESS S1-S96
 %%
 
 \documentclass[fleqn,usenatbib]{mnras}
@@ -26,11 +26,13 @@
 \newcommand{\ampmaxm}{A_\mathrm{max}}
 \newcommand{\flarelc}{\textsc{AltaiPony}}
 \newcommand{\minirocket}{\textsc{MiniRocket}}
+\newcommand{\flirt}{\textsc{FLIRT}}
 
 %%--------------------------------------------------------------------
-\title[ROCKET-based TESS flare catalog S1--S96 -- DRAFT]
-      {A ROCKET-based classifier for stellar flares in TESS:
-       11,303 flaring stars across 96 sectors [DRAFT]}
+\title[FLIRT: ROCKET-based TESS flare pipeline S1--S96 -- DRAFT]
+      {\flirt{}: Flare Identification via Rocket Transform ---
+       a mission-wide TESS stellar flare pipeline and catalogue
+       across 96 sectors [DRAFT]}
 
 \author[Cesare]{
   N.~G.~Cesare$^{1}$\thanks{E-mail: scalia.cesare@gmail.com}
@@ -73,7 +75,7 @@ a further 9,204 stars lie in S31--S96, outside the Yang footprint, as
 a survey extension.
 The catalog is the widest-sector TESS flare catalog published to date,
 extending coverage from S69 (Seli et al.\ 2025) to S96.
-All data products are available at \href{https://github.com/ngcex/tess-flare-catalog}{github.com/ngcex/tess-flare-catalog}.
+All data products are available at \href{https://github.com/ngcex/flirt}{github.com/ngcex/flirt}.
 \end{abstract}
 
 \begin{keywords}
@@ -214,7 +216,7 @@ This yields 1,218,150 (TIC,~sector) pairs from 86 sectors.
 
 
 %%====================================================================
-\section{The MiniRocket+RF classifier}
+\section{The \flirt{} classifier (\minirocket{}+RF)}
 \label{sec:classifier}
 
 \subsection{Architecture}
@@ -336,7 +338,7 @@ distribution shift that survives controlling for both (\S\ref{sec:ood}).
 A sigma-clip detector (threshold $k \cdot \mathrm{MAD}$, optimised over $k$
 and minimum-points on the same test set) achieves F1 $= 0.541$,
 ROC-AUC $= 0.698$, PR-AUC $= 0.441$.
-MiniRocket+RF exceeds these by $+0.194$ F1, $+0.224$ ROC-AUC, and
+\flirt{} (\minirocket{}+RF) exceeds these by $+0.194$ F1, $+0.224$ ROC-AUC, and
 $+0.428$ PR-AUC.
 The advantage is largest in the intermediate-amplitude regime
 ($0.01 \le A_\mathrm{max} \le 0.5$, $\Delta$recall $= 0.17$--$0.31$):
@@ -346,7 +348,7 @@ where any threshold method succeeds.
 \begin{figure}
   \centering
   \includegraphics[width=\columnwidth]{fig4_sigma_clip_vs_rf}
-  \caption{Per-bin recall comparison between MiniRocket+RF (blue) and
+  \caption{Per-bin recall comparison between \flirt{} (\minirocket{}+RF) (blue) and
     the optimised sigma-clip baseline (orange) as a function of
     \ampmax{}. RF outperforms sigma-clip in the intermediate-amplitude
     regime ($0.01 \le A_\mathrm{max} \le 0.5$, $\Delta$recall $=
@@ -824,7 +826,7 @@ Our main results are:
 The catalogue files
 \texttt{flare\_events\_S1-96.parquet} (232,187 robust events)
 and \texttt{flare\_events\_S1-96\_stars.parquet} (97,459 denominator rows)
-are available at \href{https://github.com/ngcex/tess-flare-catalog}{github.com/ngcex/tess-flare-catalog}.
+are available at \href{https://github.com/ngcex/flirt}{github.com/ngcex/flirt}.
 The trained model (\texttt{minirocket\_RF\_cross\_sector.joblib})
 and preprocessing scripts are included in the same repository.
 
