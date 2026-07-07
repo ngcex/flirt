@@ -404,6 +404,9 @@ energy range, introducing no measurable bias into FFD studies.
 The training sample is restricted to stars with PDC\_NOIP~$< 40$
 (stars for which the SPOC pipeline aggressively corrects apparent variability,
 typically the most active flaring stars).
+The threshold of 40 was chosen empirically as the value that cleanly
+separates the bimodal PDC\_NOIP distribution in the S1+S2 \citeauthor{gunther2020}
+sample, maximising label purity while retaining sufficient training volume.
 Stars with PDC\_NOIP~$\ge 40$ (quieter population, $n = 5,441$, flare rate
 10.3\%) are never seen in training.
 
@@ -683,8 +686,10 @@ A star with a 13\% per-sector detection probability and observed in
 two sectors has a $1 - (1-0.13)^2 \approx 24\%$ chance of at least one
 detection.
 
-Second, the 36,723 novel TICs include $\sim$19,000 in S31--S96, outside the
-Yang footprint entirely.
+Second, the 36,723 novel TICs include stars in S31--S96 (outside the Yang
+footprint entirely) and stars in S1--S30 not present in the Yang catalogue;
+the event-level sub-sample with $\ge 1$ robust flare yields 9,204 and 2,099
+unique TICs respectively (Table~\ref{tab:novel}).
 Restricting to S1--S30, Yang-footprint, novel (TIC,~sector) pairs
 and recomputing the detection rate per probability bin
 (Table~\ref{tab:calibration}) shows that the mission rates (12.8--25.7\%
@@ -844,9 +849,13 @@ systematics, and intrinsic stellar variability most plausibly mimic
 flare signatures.
 The 2.2\% per-star false-positive rate from the control arm constrains
 population-level contamination, but event-level purity in the low-amplitude
-regime is not independently measured here.
-Future work with injection--recovery at $a < 0.05$ would directly
-constrain this.
+($a < 0.05$) regime is \emph{not independently constrained here}: we have no
+injection--recovery experiments at sub-threshold amplitudes, and the
+catalogue-level FP rate does not bound per-event confidence for this
+specific subset.
+Users relying on the low-amplitude tail for FFD or energy-budget analyses
+should treat event-level purity in the $a < 0.05$ regime as unverified until
+future injection--recovery work directly targets this range.
 
 \paragraph{No rotation or age data.}
 The catalogue provides no rotation periods or ages for the 18,577 flaring
