@@ -218,6 +218,23 @@ the ranking performance is robust to train/test split.
 \subsection{Completeness as a function of flare properties}
 \label{sec:completeness}
 
+\begin{figure*}
+  \centering
+  \includegraphics[width=\columnwidth]{fig1_completeness_overlay}
+  \hfill
+  \includegraphics[width=\columnwidth]{fig2_pr_curves}
+  \caption{%
+    \textit{Left} (Fig.~1): Recall as a function of maximum flare amplitude
+    \ampmax{} for the in-distribution test set (black) and OOD
+    PDC\_NOIP~$\ge 40$ population (red), with the sigma-clip operating
+    point shown for comparison. Shaded bands are Wilson 95\% confidence
+    intervals per bin.
+    \textit{Right} (Fig.~2): Precision--recall curves for in-distribution
+    (solid) and OOD PDC\_NOIP~$\ge 40$ (dashed) populations; sigma-clip
+    best operating point shown as a filled circle.}
+  \label{fig:completeness}
+\end{figure*}
+
 Figure~\ref{fig:completeness} (panels a, b) shows recall as a function of
 maximum flare amplitude \ampmax{} and flare count per sector \nfl{}.
 Recall rises monotonically from 26\% at \ampmax~$< 0.01$ to 90\% at
@@ -248,6 +265,16 @@ Detection probability is driven primarily by flare frequency, secondarily
 by amplitude; population membership contributes an independent residual
 distribution shift that survives controlling for both (\S\ref{sec:ood}).
 
+\begin{figure}
+  \centering
+  \includegraphics[width=\columnwidth]{fig3_completeness_heatmap}
+  \caption{2D recall heatmap as a function of both maximum flare amplitude
+    \ampmax{} (x-axis) and flare count per sector \nfl{} (y-axis) for the
+    in-distribution test set. Recall reaches 1.000 in the high-\nfl{}
+    regime regardless of amplitude.}
+  \label{fig:heatmap}
+\end{figure}
+
 \subsection{Comparison with sigma-clipping baseline}
 
 A sigma-clip detector (threshold $k \cdot \mathrm{MAD}$, optimised over $k$
@@ -260,6 +287,34 @@ The advantage is largest in the intermediate-amplitude regime
 sigma-clipping matches RF only for the brightest flares ($A_\mathrm{max} > 0.5$),
 where any threshold method succeeds.
 
+\begin{figure}
+  \centering
+  \includegraphics[width=\columnwidth]{fig4_sigma_clip_vs_rf}
+  \caption{Per-bin recall comparison between MiniRocket+RF (blue) and
+    the optimised sigma-clip baseline (orange) as a function of
+    \ampmax{}. RF outperforms sigma-clip in the intermediate-amplitude
+    regime ($0.01 \le A_\mathrm{max} \le 0.5$, $\Delta$recall $=
+    0.17$--$0.31$); the two methods converge only for the brightest
+    flares ($A_\mathrm{max} > 0.5$).}
+  \label{fig:sigmaclip}
+\end{figure}
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=\textwidth]{fig5_injection_recovery}
+  \caption{Injection--recovery curves on 567 quiet in-distribution host
+    stars using Davenport (2014) flare templates.
+    \textit{Left}: recovery rate vs injected amplitude $A_\mathrm{rel}$
+    for a single injected flare ($N = 1$); plateau at $\sim$79\% above
+    $A_\mathrm{rel} = 0.5$ reflects the star-level ceiling for isolated
+    events.
+    \textit{Right}: recovery rate vs number of injected flares at fixed
+    $A_\mathrm{rel} = 0.1$; recovery rises from 69\% ($N=1$) to 87\%
+    ($N=5$) before dropping at $N=10$ (out-of-distribution flare
+    frequency).}
+  \label{fig:injrec}
+\end{figure*}
+
 \subsection{FFD preservation}
 
 The RF-classified sample preserves the aggregate flare frequency distribution
@@ -269,6 +324,16 @@ a difference of $-0.2\%$.
 This confirms that the classifier selects stars uniformly across the
 energy range, introducing no measurable bias into FFD studies.
 
+\begin{figure}
+  \centering
+  \includegraphics[width=\columnwidth]{fig6_ffd_recovery}
+  \caption{Aggregate flare frequency distribution (FFD) in log--log
+    space. Black: ground-truth label~$=1$ sample ($n=702$, slope
+    $-0.517$). Red: RF-classified pred~$=1$ sample ($n=634$, slope
+    $-0.518$). The two slopes agree to $<0.2\%$, confirming that
+    the classifier introduces no measurable bias into FFD analyses.}
+  \label{fig:ffd}
+\end{figure}
 
 %%====================================================================
 \section{Out-of-distribution generalisation}
@@ -707,40 +772,7 @@ pipeline.
 \bibliographystyle{mnras}
 \bibliography{refs}
 
-%%====================================================================
-%% Appendix: figure captions
-
-\appendix
-
-\section{Figure captions (placeholder)}
-\label{app:figures}
-
-The following figures are referenced in the main text but not reproduced
-here (PDFs already generated):
-
-\begin{description}
-\item[Fig.\ 1 (\texttt{fig1\_completeness\_overlay.png})]
-  Recall as a function of \ampmax{} for the in-distribution (black) and
-  OOD noip$\ge 40$ (red) populations, with and without sigma-clip baseline.
-  Shaded bands are Wilson 95\% CI per bin.
-\item[Fig.\ 2 (\texttt{fig2\_pr\_curves.png})]
-  Precision--recall curves for in-distribution (solid) and
-  OOD noip$\ge 40$ (dashed), with the sigma-clip operating point
-  shown as a filled circle.
-\item[Fig.\ 3 (\texttt{fig3\_completeness\_heatmap.png})]
-  2D heatmap of recall as a function of both \ampmax{} and \nfl{}
-  for the in-distribution test set.
-\item[Fig.\ 4 (\texttt{fig4\_sigma\_clip\_vs\_rf.png})]
-  Per-bin \ampmax{} recall: MiniRocket+RF vs sigma-clip.
-\item[Fig.\ 5 (\texttt{fig5\_injection\_recovery.png})]
-  Injection--recovery curves: (a) recovery vs $A_\mathrm{rel}$ for
-  $N = 1$ injected flare; (b) recovery vs $N_\mathrm{flares}$ at
-  $A_\mathrm{rel} = 0.1$.
-\item[Fig.\ 6 (\texttt{fig6\_ffd\_recovery.png})]
-  Aggregate FFD (log--log): ground-truth label~$=1$ sample (black) vs
-  RF-classified pred~$=1$ sample (red).
-  Slopes $-0.517$ and $-0.518$ respectively.
-\end{description}
+%% (all figures now embedded in the main text)
 
 \label{lastpage}
 \end{document}
