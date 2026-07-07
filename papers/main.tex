@@ -74,7 +74,9 @@ but not catalogued as flaring, constituting genuine novel detections;
 a further 9,204 stars lie in S31--S96, outside the Yang footprint, as
 a survey extension.
 The catalogue is the widest-sector TESS flare catalogue published to date,
-extending coverage from S69 \citep{seli2025} to S96.
+extending coverage from S69 \citep{seli2025} to S96, and to our knowledge
+the first large-scale TESS flare catalogue to include a controlled
+pred~$= 0$ validation arm (Fisher OR $= 5.79$, $p = 0.0003$).
 All data products are available at \href{https://github.com/ngcex/flirt}{github.com/ngcex/flirt}.
 \end{abstract}
 
@@ -337,23 +339,28 @@ distribution shift that survives controlling for both (\S\ref{sec:ood}).
 \begin{table}
 \centering
 \footnotesize
-\caption{In-distribution recall by spectral type (threshold $= 0.50$;
-in-distribution test set, $N_\mathrm{true} = 156$ flaring stars,
+\caption{In-distribution recall by spectral type at two decision thresholds
+(in-distribution test set, $N_\mathrm{true} = 156$ flaring stars,
 139 with $T_\mathrm{eff}$ from TIC).
-Wilson 95\% binomial confidence intervals.
-The recall gradient largely reflects flare frequency (M~dwarfs
-flare more often per sector than FGK stars; $r(N_\mathrm{fl}) = 0.581$)
-rather than a spectral sensitivity of the classifier itself.}
+The recall gradient reflects flare frequency ($r(N_\mathrm{fl}) = 0.581$)
+rather than spectral sensitivity.
+Recall gains from $p = 0.50$ to $p = 0.30$ are larger for G and F stars
+($+0.36$ and $+0.20$) than for M~dwarfs ($+0.17$);
+overall precision changes from 0.959 to 0.743.
+Wilson 95\% CI: M [0.660, 0.854]/[0.862, 0.978];
+K [0.387, 0.781]/[0.699, 0.972];
+G [0.161, 0.466]/[0.469, 0.789];
+F [0.109, 0.520]/[0.248, 0.699].}
 \label{tab:recall_sptype}
 \begin{tabular}{lrrr}
 \toprule
-Spectral type & $N$ & Recall & 95\% CI \\
+Spectral type & $N$ & $R_{0.50}$ & $R_{0.30}$ \\
 \midrule
-M ($T_\mathrm{eff} \le 3900$~K)       & 70 & 0.771 & [0.663, 0.858] \\
-K (3900--5200~K)                       & 20 & 0.600 & [0.384, 0.789] \\
-G (5200--6000~K)                       & 31 & 0.290 & [0.154, 0.463] \\
-F (6000--7500~K)                       & 15 & 0.267 & [0.097, 0.517] \\
-A$^{+}$ ($> 7500$~K)                  &  3 & 0.667 & [0.177, 0.961]$^{a}$ \\
+M ($T_\mathrm{eff} \le 3900$~K) & 70 & 0.771 & 0.943 \\
+K (3900--5200~K)                 & 20 & 0.600 & 0.900 \\
+G (5200--6000~K)                 & 31 & 0.290 & 0.645 \\
+F (6000--7500~K)                 & 15 & 0.267 & 0.467 \\
+A$^{+}$ ($> 7500$~K)            &  3 & 0.667 & 0.667$^{a}$ \\
 \bottomrule
 \end{tabular}
 \begin{minipage}{\columnwidth}
@@ -362,16 +369,19 @@ A$^{+}$ ($> 7500$~K)                  &  3 & 0.667 & [0.177, 0.961]$^{a}$ \\
 \end{minipage}
 \end{table}
 
-Table~\ref{tab:recall_sptype} shows recall broken down by spectral type.
-M~dwarfs achieve recall $= 0.771$, while G and F~stars are substantially
-lower ($\sim$0.27--0.29).
+Table~\ref{tab:recall_sptype} shows recall at two thresholds by spectral type.
+At $p = 0.50$, M~dwarfs achieve recall $= 0.771$ while G and F~stars are
+substantially lower ($\sim$0.27--0.29).
 This gradient is expected from the frequency-completeness dependence
 already established in Fig.~\ref{fig:completeness}: M~dwarfs produce more
 flares per sector (higher $N_\mathrm{fl}$) and so their cumulative light
 curve morphology is more discriminative.
-Users applying FLIRT to samples dominated by FGK~stars should adopt a
-lower classification threshold (e.g.\ $p > 0.30$) to recover the
-operating point appropriate to lower-frequency flarers.
+At $p = 0.30$, recall gains are larger for G and F~stars ($+0.36$ and $+0.20$)
+than for M~dwarfs ($+0.17$), confirming the lower threshold specifically
+recovers the operating point for lower-frequency flarers.
+The precision cost of this adjustment is 0.959 $\to$ 0.743 overall.
+Users applying \flirt{} to samples dominated by FGK~stars should adopt
+$p > 0.30$, while users requiring high purity should retain $p = 0.50$.
 
 \subsection{Comparison with sigma-clipping baseline}
 
@@ -726,7 +736,8 @@ two sectors has a $1 - (1-0.13)^2 \approx 24\%$ chance of at least one
 detection.
 
 Second, the 36,723 novel TICs include stars in S31--S96 (outside the Yang
-footprint entirely) and stars in S1--S30 not present in the Yang catalogue;
+footprint entirely) and stars in S1--S30 observed by \citet{yang2023}
+but not catalogued as flaring;
 the event-level sub-sample with $\ge 1$ robust flare yields 9,204 and 2,099
 unique TICs respectively (Table~\ref{tab:novel}).
 Restricting to S1--S30, Yang-footprint, novel (TIC,~sector) pairs
