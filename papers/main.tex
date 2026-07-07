@@ -21,6 +21,9 @@
 \newcommand{\ampmax}{$A_\mathrm{max}$}
 \newcommand{\amprec}{$a_\mathrm{rec}$}
 \newcommand{\ebol}{$E_\mathrm{bol}$}
+%% Math-mode-safe variants (use inside equations)
+\newcommand{\nflm}{N_\mathrm{fl}}
+\newcommand{\ampmaxm}{A_\mathrm{max}}
 \newcommand{\flarelc}{\textsc{AltaiPony}}
 \newcommand{\minirocket}{\textsc{MiniRocket}}
 
@@ -220,8 +223,8 @@ maximum flare amplitude \ampmax{} and flare count per sector \nfl{}.
 Recall rises monotonically from 26\% at \ampmax~$< 0.01$ to 90\% at
 $0.5$--$1.0$ (Fig.~\ref{fig:completeness}a).
 Spearman correlations with detection:
-$r(\ampmax) = 0.462$ ($p = 1.3 \times 10^{-9}$) and
-$r(\nfl) = 0.581$ ($p = 1.8 \times 10^{-15}$).
+$r(A_\mathrm{max}) = 0.462$ ($p = 1.3 \times 10^{-9}$) and
+$r(N_\mathrm{fl}) = 0.581$ ($p = 1.8 \times 10^{-15}$).
 The Q4 \nfl{} bin (many flares per sector) achieves recall $= 1.000$,
 revealing that the classifier detects stars with frequent low-amplitude
 flares through cumulative morphology, not single-event amplitude.

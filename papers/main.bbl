@@ -1,0 +1,62 @@
+\begin{thebibliography}{}
+\makeatletter
+\relax
+\def\mn@urlcharsother{\let\do\@makeother \do\$\do\&\do\#\do\^\do\_\do\%\do\~}
+\def\mn@doi{\begingroup\mn@urlcharsother \@ifnextchar [ {\mn@doi@}
+  {\mn@doi@[]}}
+\def\mn@doi@[#1]#2{\def\@tempa{#1}\ifx\@tempa\@empty \href
+  {http://dx.doi.org/#2} {doi:#2}\else \href {http://dx.doi.org/#2} {#1}\fi
+  \endgroup}
+\def\mn@eprint#1#2{\mn@eprint@#1:#2::\@nil}
+\def\mn@eprint@arXiv#1{\href {http://arxiv.org/abs/#1} {{\tt arXiv:#1}}}
+\def\mn@eprint@dblp#1{\href {http://dblp.uni-trier.de/rec/bibtex/#1.xml}
+  {dblp:#1}}
+\def\mn@eprint@#1:#2:#3:#4\@nil{\def\@tempa {#1}\def\@tempb {#2}\def\@tempc
+  {#3}\ifx \@tempc \@empty \let \@tempc \@tempb \let \@tempb \@tempa \fi \ifx
+  \@tempb \@empty \def\@tempb {arXiv}\fi \@ifundefined
+  {mn@eprint@\@tempb}{\@tempb:\@tempc}{\expandafter \expandafter \csname
+  mn@eprint@\@tempb\endcsname \expandafter{\@tempc}}}
+
+\bibitem[\protect\citeauthoryear{{Breiman}}{{Breiman}}{2001}]{breiman2001}
+{Breiman} L.,  2001, \mn@doi [Machine Learning] {10.1023/A:1010933404324}, 45,
+  5
+
+\bibitem[\protect\citeauthoryear{{Dempster}, {Petitjean}  \& {Webb}}{{Dempster}
+  et~al.}{2020}]{dempster2020}
+{Dempster} A.,  {Petitjean} F.,   {Webb} G.~I.,  2020, arXiv e-prints
+
+\bibitem[\protect\citeauthoryear{{G{\"u}nther} et~al.}{{G{\"u}nther}
+  et~al.}{2020}]{gunther2020}
+{G{\"u}nther} M.~N.,  et~al., 2020, \mn@doi [\aj] {10.3847/1538-3881/ab5d3a},
+  159, 60
+
+\bibitem[\protect\citeauthoryear{{Ilin}}{{Ilin}}{2021}]{ilin2021joss}
+{Ilin} E.,  2021, \mn@doi [Journal of Open Source Software]
+  {10.21105/joss.02845}, 6, 2845
+
+\bibitem[\protect\citeauthoryear{{Ilin} \& {Poppenhäger}}{{Ilin} \&
+  {Poppenhäger}}{2022}]{ilinpoppenhager2022}
+{Ilin} E.,  {Poppenhäger} K.,  2022, \mn@doi [\mnras]
+  {10.1093/mnras/stac1232}, 513, 4579
+
+\bibitem[\protect\citeauthoryear{{Pietras}, {Falewicz}, {Siarkowski}, {Bicz}
+  \& {Preś}}{{Pietras} et~al.}{2022}]{pietras2022}
+{Pietras} M.,  {Falewicz} R.,  {Siarkowski} M.,  {Bicz} K.,   {Preś} P.,
+  2022, \mn@doi [\apj] {10.3847/1538-4357/ac8352}, 935, 143
+
+\bibitem[\protect\citeauthoryear{{Ricker} et~al.}{{Ricker}
+  et~al.}{2015}]{ricker2015}
+{Ricker} G.~R.,  et~al., 2015, \mn@doi [Journal of Astronomical Telescopes,
+  Instruments, and Systems] {10.1117/1.JATIS.1.1.014003}, 1, 014003
+
+\bibitem[\protect\citeauthoryear{{Seli} et~al.}{{Seli} et~al.}{2025}]{seli2025}
+{Seli} B.,  et~al., 2025, \mn@doi [\aap] {10.1051/0004-6361/202451926}, 694,
+  A160
+
+\bibitem[\protect\citeauthoryear{{Yang} \& {Liu}}{{Yang} \&
+  {Liu}}{2023}]{yang2023}
+{Yang} H.,  {Liu} J.,  2023, \mn@doi [\apjs] {10.3847/1538-4365/acae99}, 265,
+  11
+
+\makeatother
+\end{thebibliography}
