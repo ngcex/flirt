@@ -66,15 +66,15 @@ training set.
 Applying the classifier at a pre-registered threshold of 0.30 yields
 97,459 candidate flaring (TIC,~sector) pairs (8.0\%).
 We subsequently run the \flarelc{} event detection pipeline
-\citep[][Ilin \& Poppenhager 2022]{ilin2021joss} on all 97,459 candidates,
+\citep{ilin2021joss,ilinpoppenhager2022} on all 97,459 candidates,
 recovering 232,187 robust flare events (amplitude $0.01 \le a_\mathrm{rec}
 \le 1.0$) on 18,577 unique stars.
 Among these, 2,099 stars in S1--S30 are observed by Yang et al.\ (2023)
 but not catalogued as flaring, constituting genuine novel detections;
 a further 9,204 stars lie in S31--S96, outside the Yang footprint, as
 a survey extension.
-The catalog is the widest-sector TESS flare catalog published to date,
-extending coverage from S69 (Seli et al.\ 2025) to S96.
+The catalogue is the widest-sector TESS flare catalogue published to date,
+extending coverage from S69 \citep{seli2025} to S96.
 All data products are available at \href{https://github.com/ngcex/flirt}{github.com/ngcex/flirt}.
 \end{abstract}
 
@@ -161,8 +161,8 @@ cross-matched with a controlled machine-learning triage.
 
 Here we address all three gaps.
 We train a \minirocket{}+RF classifier on the \citeauthor{gunther2020}
-S1--S2 sample, validate it on an independent OOD test (Yang et al.\ 2023
-CVZ-North, zero overlap), and apply it to classify S1--S96.
+S1--S2 sample, validate it on an independent OOD test \citep[CVZ-North, zero overlap;][]{yang2023},
+and apply it to classify S1--S96.
 We then run \flarelc{} \citep{ilin2021joss,ilinpoppenhager2022} on the
 97,459 candidate flaring pairs to produce an event-level catalogue with
 232,187 robust detections.
@@ -293,10 +293,11 @@ the ranking performance is robust to train/test split.
   \label{fig:completeness}
 \end{figure*}
 
-Figure~\ref{fig:completeness} (panels a, b) shows recall as a function of
-maximum flare amplitude \ampmax{} and flare count per sector \nfl{}.
+Figure~\ref{fig:completeness} (left) shows recall as a function of
+maximum flare amplitude \ampmax{}, while the right panel shows precision--recall
+curves for the in-distribution and OOD populations.
 Recall rises monotonically from 26\% at \ampmax~$< 0.01$ to 90\% at
-$0.5$--$1.0$ (Fig.~\ref{fig:completeness}a).
+$0.5$--$1.0$ (Fig.~\ref{fig:completeness}, left).
 Spearman correlations with detection:
 $r(A_\mathrm{max}) = 0.462$ ($p = 1.3 \times 10^{-9}$) and
 $r(N_\mathrm{fl}) = 0.581$ ($p = 1.8 \times 10^{-15}$).
@@ -304,7 +305,7 @@ The Q4 \nfl{} bin (many flares per sector) achieves recall $= 1.000$,
 revealing that the classifier detects stars with frequent low-amplitude
 flares through cumulative morphology, not single-event amplitude.
 
-Injection--recovery with Davenport (2014) templates on 567 quiet in-distribution
+Injection--recovery with \citet{davenport2014} templates on 567 quiet in-distribution
 hosts (Fig.~\ref{fig:injrec}) confirms this: recovery at
 $A_\mathrm{rel} = 0.01$ is $14\%$; at $A_\mathrm{rel} = 1.0$ it plateaus
 at $79\%$ for $N = 1$ injected flare and reaches $87\%$ for $N = 5$.
@@ -361,7 +362,7 @@ where any threshold method succeeds.
   \centering
   \includegraphics[width=\textwidth]{fig5_injection_recovery}
   \caption{Injection--recovery curves on 567 quiet in-distribution host
-    stars using Davenport (2014) flare templates.
+    stars using \citeauthor{davenport2014} (\citeyear{davenport2014}) flare templates.
     \textit{Left}: recovery rate vs injected amplitude $A_\mathrm{rel}$
     for a single injected flare ($N = 1$); plateau at $\sim$79\% above
     $A_\mathrm{rel} = 0.5$ reflects the star-level ceiling for isolated
@@ -458,7 +459,7 @@ generalisation: the flaring stars are the same Günther objects re-observed.
 \subsection{Non-circular OOD test: Yang et al.\ CVZ-North}
 \label{sec:yang_ood}
 
-The definitive generalisation test uses 546 stars from Yang et al.\ (2023)
+The definitive generalisation test uses 546 stars from \citet{yang2023}
 in the TESS CVZ-North (S14--S26):
 390 Yang-flaring stars (label~$=1$) and 156 Yang-non-flaring stars
 (label~$=0$).
@@ -612,7 +613,7 @@ Column & Unit & Description \\
 \subsection{Catalogue purity}
 
 The false-positive rate of the \flarelc{} pipeline on flare-inactive
-stars is estimated from the $\S$20 control arm: 185 pred~$= 0$ stars
+stars is estimated from the S20 control arm: 185 pred~$= 0$ stars
 processed with the identical pipeline yielded 4 stars with $\ge 1$ robust
 ``flare'' (4/185 $= 2.2\%$; 95\% CI 0.8--5.4\%).
 Implied catalogue purity $\ge 97.8\%$ (lower bound; some control stars
@@ -628,7 +629,7 @@ the relevant framework.
 
 The catalogue lift relative to the control arm is
 $40.5\% / 2.2\% \approx 18\times$ (raw rate ratio); the Fisher exact
-OR from the controlled \S20 sample is 5.79 ($p = 0.0003$).
+odds ratio from the controlled S20 sample is 5.79 ($p = 0.0003$).
 This confirms that the catalogued robust events are dominated by
 astrophysical stellar flares, not pipeline artefacts.
 
@@ -656,22 +657,22 @@ Total & 11,303 & \\
 \end{tabular}
 \end{table}
 
-The 2,099 stars in the first row are observed by Yang et al.\ (2023),
-not catalogued as flaring, yet show $\ge 1$ AltaiPony-confirmed robust flare.
-These represent the defensible discovery claim relative to Yang.
+The 2,099 stars in the first row are observed by \citet{yang2023},
+not catalogued as flaring, yet show $\ge 1$ \flarelc{}-confirmed robust flare.
+These represent the defensible discovery claim relative to \citeauthor{yang2023}.
 The remaining 9,204 stars are in sectors S31--S96, which Yang does not cover;
 they are survey-extension detections in the extended TESS mission.
 
-\subsection{Calibration against \S5 validation rates}
+\subsection{Calibration against S5 validation rates}
 \label{sec:calibration}
 
 The mission-wide flare detection rate (40.5\% of pred~$=1$ pairs)
 appears far higher than the per-sector validation rate in our controlled
-experiment (11.4\%; \S5).
+experiment (11.4\%; S5).
 This discrepancy has two entirely mundane explanations.
 
 First, the mission-wide figure counts flares across all sectors a star
-appears in ($\sim$2.16 sectors per TIC on average), while the \S5 figure
+appears in ($\sim$2.16 sectors per TIC on average), while the S5 figure
 is per (TIC,~sector) pair.
 A star with a 13\% per-sector detection probability and observed in
 two sectors has a $1 - (1-0.13)^2 \approx 24\%$ chance of at least one
@@ -682,17 +683,17 @@ Yang footprint entirely.
 Restricting to S1--S30, Yang-footprint, novel (TIC,~sector) pairs
 and recomputing the detection rate per probability bin
 (Table~\ref{tab:calibration}) shows that the mission rates (12.8--25.7\%
-at $p > 0.3$) are consistent with the \S5 rates (6--26\%) within
+at $p > 0.3$) are consistent with the S5 rates (6--26\%) within
 the wide confidence intervals of the small-$n$ validation sample.
 
 \begin{table}
 \centering
 \caption{Per-bin per-(TIC,sector) detection rates on S1--S30
-Yang-footprint novel pairs, compared to the \S5 controlled validation.}
+Yang-footprint novel pairs, compared to the S5 controlled validation.}
 \label{tab:calibration}
 \begin{tabular}{lrrrr}
 \toprule
-Prob bin & $n$ (mission) & Rate & $n$ (\S5) & \S5 rate \\
+Prob bin & $n$ (mission) & Rate & $n$ (S5) & S5 rate \\
 \midrule
 $< 0.3$   & 319    & 10.7\% & 2  & 0\%  \\
 $0.3$--$0.5$ & 15,165 & 12.8\% & 48 & 12\% \\
@@ -730,7 +731,7 @@ Reference & Sectors & $N_\star$ flaring & Method \\
 
 Three points distinguish our catalogue.
 (i) \emph{Sector coverage:} we extend the widest existing TESS flare
-catalogue (Seli et al.\ 2025, S1--S69) by 27 sectors to S96, adding
+catalogue \citep[S1--S69;][]{seli2025} by 27 sectors to S96, adding
 $\sim$2.5~yr of extended mission data.
 (ii) \emph{ML triage:} all existing catalogues apply amplitude-threshold
 or template-matching algorithms.
@@ -739,14 +740,14 @@ multi-flare light curves, achieving measurably better completeness
 at intermediate amplitudes ($\Delta$recall $= 0.17$--$0.31$ over
 sigma-clip at $0.01 \le A_\mathrm{max} \le 0.5$).
 (iii) \emph{Controlled validation:} we provide a controlled experiment
-with a matched pred~$=0$ arm (lift $= 5.2\times$, $p = 0.0003$) that
+with a matched pred~$=0$ arm (Fisher OR $= 5.79$, $p = 0.0003$) that
 no existing large-scale TESS flare catalogue includes.
 
 A direct star-count comparison is not straightforward because each method
 targets different populations and applies different detection thresholds.
-Our $N_\star = 18,577$ is lower than Yang et al.\ (26,935) primarily
+Our $N_\star = 18,577$ is lower than \citet{yang2023} (26,935) primarily
 because our triage-first approach introduces the classifier's recall
-($\sim$0.61) as an additional selection function: $\sim$39\% of genuinely
+($\sim$0.60 at threshold 0.50; Table~\ref{tab:performance}) as an additional selection function: $\sim$40\% of genuinely
 flaring stars are absent from our pred~$=1$ input set by design.
 For studies requiring high purity over completeness (e.g.\ targeted
 follow-up, energy-resolved FFD on a clean sample) our catalogue is
@@ -762,7 +763,7 @@ the Yang or Pietras catalogues.
 
 The in-distribution performance must be interpreted as measuring the
 \emph{selection function} of the \citeauthor{gunther2020} labels.
-The Günther et al.\ catalogue was itself constructed from a matched-filter
+The \citeauthor{gunther2020} catalogue was itself constructed from a matched-filter
 pipeline with its own completeness function; our classifier recovers the
 selection of that pipeline, not an unbiased census of all flaring stars.
 This framing does not undermine the scientific utility of our results:
@@ -788,7 +789,7 @@ TESS extended mission.
 The 2,099 genuine novel detections (Yang-observed, non-Yang-flaring stars
 with confirmed \flarelc{} events; \S\ref{sec:catalog}) likely populate
 the low-activity tail of the flaring star population.
-Yang et al.\ (2023) applied automated sigma-clipping with a fixed amplitude
+\citet{yang2023} applied automated sigma-clipping with a fixed amplitude
 threshold, making their catalogue most complete for high-amplitude flares.
 Our cumulative morphology classifier is explicitly designed to recover
 stars with \emph{frequent, low-amplitude} events --- the regime where
@@ -823,7 +824,7 @@ mission-wide sample and is left for follow-up work.
 \label{sec:limitations}
 
 \paragraph{Incomplete pred\,$=0$ census.}
-Our classifier's recall is $\sim$0.61, meaning $\sim$39\% of genuinely
+Our classifier's recall is $\sim$0.60 (Table~\ref{tab:performance}), meaning $\sim$40\% of genuinely
 flaring stars are assigned pred~$=0$ and excluded from the AltaiPony run.
 The event-level catalogue therefore represents a \emph{high-purity
 flares-among-pred$=1$ catalogue}, not a complete flare census.
@@ -845,7 +846,7 @@ constrain this.
 \paragraph{No rotation or age data.}
 The catalogue provides no rotation periods or ages for the 18,577 flaring
 stars, which are required for activity--rotation studies.
-Cross-matching with rotation catalogs \citep[e.g.,][]{ilinpoppenhager2022}
+Cross-matching with rotation catalogues \citep[e.g.,][]{ilinpoppenhager2022}
 will be necessary for such follow-up.
 
 \paragraph{Extended mission coverage.}
@@ -950,7 +951,7 @@ Our main results are:
 \begin{enumerate}
 \item The \minirocket{}+RF classifier achieves ROC-AUC $= 0.920 \pm 0.003$
   in-distribution and ROC-AUC $= 0.882$ on a fully non-circular
-  out-of-distribution test (Yang et al.\ CVZ-North, zero TIC overlap).
+  out-of-distribution test \citep[CVZ-North, zero TIC overlap;][]{yang2023}.
 
 \item Detection probability is driven primarily by flare frequency per sector
   ($r = 0.581$) and secondarily by amplitude ($r = 0.462$), with an
@@ -966,7 +967,7 @@ Our main results are:
 \item \flarelc{} event detection on the 97,459 candidates yields
   \textbf{232,187 robust flare events on 18,577 unique stars}.
   Among these, \textbf{2,099 stars} are genuine novel detections relative
-  to Yang et al.\ (2023) (Yang-observed, not Yang-flaring, with confirmed
+  to \citet{yang2023} (Yang-observed, not Yang-flaring, with confirmed
   flare); a further \textbf{9,204 stars} are survey-extension detections
   in S31--S96, outside the Yang footprint.
 
@@ -974,7 +975,7 @@ Our main results are:
   (FP rate $= 2.2\%$ from a controlled pred~$=0$ arm).
 
 \item The catalogue extends the widest prior TESS flare catalogue
-  (Seli et al.\ 2025, S1--S69) by 27 sectors to S96.
+  \citep[S1--S69;][]{seli2025} by 27 sectors to S96.
 \end{enumerate}
 
 \section*{Data availability}
