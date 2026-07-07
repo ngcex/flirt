@@ -99,9 +99,10 @@ The Transiting Exoplanet Survey Satellite \citep[TESS;][]{ricker2015}
 provides 2-minute cadence photometry for $\sim$200,000 stars per sector,
 making it an unprecedented resource for statistical flare studies across
 the Hertzsprung--Russell diagram.
-The first all-sky, multi-sector flare surveys became possible only with
-TESS \citep{walkowicz2011,davenport2016}, and the volume of data now
-available --- over 1.2 million (TIC, sector) pairs through S96 ---
+Early flare surveys were confined to the single Kepler field
+\citep{walkowicz2011,davenport2016}; TESS's near-all-sky coverage now
+enables the first multi-sector, mission-wide flare studies, and the
+volume of data --- over 1.2 million (TIC, sector) pairs through S96 ---
 demands automated, scalable detection methods.
 
 \subsection*{Existing TESS flare catalogues}
@@ -232,9 +233,7 @@ ROCKET and matching its accuracy on standard benchmarks
 Compared to deep-learning alternatives such as InceptionTime
 \citep{fawaz2020inception} or ensemble methods such as HIVE-COTE
 \citep{middlehurst2021hivecote}, \minirocket{} requires no GPU hardware
-and completes the feature transform for our full training set in under
-two minutes on a single CPU core, making it practical at mission-wide
-scale.
+making it practical at mission-wide scale without GPU hardware.
 
 The transform is fitted once on the training set (seed $= 42$) and applied
 without modification to all other sets.
