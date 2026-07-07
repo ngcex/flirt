@@ -861,7 +861,7 @@ Risultati → §21.
 
 ### Sommario esecutivo
 
-Il catalogo copre l'intera missione TESS primaria ed estesa per cui siano disponibili lightcurve SPOC 2-min di lunghezza sufficiente (≥14,050 cadenze). Prodotto da `run_altaipony_scale.py` con pipeline canonica Ilin & Poppenhäger 2022, ProcessPool (8 worker, spawn), checkpoint atomico ogni 500 stelle. Runtime: **10.1h**.
+Il catalogo copre S1–S96 (86 settori validi) — la più ampia copertura settoriale TESS disponibile per cataloghi flare pubblicati alla data di scrittura (Seli 2025 si ferma a S69, Pietras 2022 a S39). È il primo catalogo TESS a combinare triage ML (MiniRocket+RF) con event detection AltaiPony. Prodotto da `run_altaipony_scale.py` con pipeline canonica Ilin & Poppenhäger 2022, ProcessPool (8 worker, spawn), checkpoint atomico ogni 500 stelle. Runtime: **10.1h**.
 
 ### Copertura
 
@@ -1021,3 +1021,57 @@ Entrambe le componenti sono scientificamente rilevanti; vanno presentate separat
 
 - `data/raw/flaire_train_tess_sector*.json` (2.4 GB) — contiene flux + labels + metadata, tutto riproducibile da qui
 - `models/minirocket_RF_noip40_final.joblib` (14 MB) — modello di produzione S1+S2
+
+---
+
+## 22. Bibliography / Citazioni complete
+
+### Classifier & ML
+
+- **Dempster et al. (2020)** — MINIROCKET: A Very Fast (Almost) Deterministic Transform for Time Series Classification. arXiv:2012.08791
+- **Breiman (2001)** — Random Forests. Machine Learning 45, 5–32
+
+### AltaiPony & event detection
+
+- **Ilin (2021)** — AltaiPony: Flare science in Kepler, K2, and TESS light curves. JOSS 6(62), 2845
+- **Ilin et al. (2021a)** — Flares in open clusters with K2. A&A 645, A42
+- **Ilin & Poppenhäger (2022)** — Flare rates, rotation periods, and spectral types for 34,987 TESS stars. MNRAS 513, 4579 — `custom_detrending` canonica
+- **Ilin et al. (2021b)** — Giant white-light flares on fully convective stars occur at high latitudes. MNRAS 507, 1723
+
+### TESS flare catalogs (existing, per posizionamento)
+
+- **Günther et al. (2020)** — Stellar Flares from the First TESS Data Release. AJ 159, 60 — S1+S2, 1,228 stars, label source
+- **Yang & Liu (2023)** — TESS stellar flare catalog S1–S30. ApJS 265, 11 — ~4.7M LC, metodo sigma-clip, 26,935 flaring stars, Yang non copre S31+. **Baseline per novel detections.**
+- **Pietras et al. (2022)** — Statistical Analysis of Stellar Flares from the First Three Years of TESS Observations. arXiv:2207.11039. S1–S39 (39 settori), 330K stelle analizzate, ~25K flaring (7.7%), >140K flares, metodo WARPFINDER automatizzato. **Non copre S40–S96.**
+- **Tu et al. (2022)** — CNN su TESS TPF images per superflare su solar-type stars. S1–S13, ~400 stelle, focus su superflare. Scope molto più ristretto.
+- **Seli et al. (2025)** — Stellar flare morphology with TESS across the main sequence. arXiv:2412.12989. A&A. S1–S69 (5 anni, 58,406 LC), flatwrm2 LSTM, 14,408 stelle, 121,895 flares. **Non copre S70–S96.**
+- **Lavrukhina et al. (2025)** — Largest ground-based catalogue of M-dwarf flares. arXiv:2510.24655. MNRAS. **ZTF DR17, non TESS** — non comparabile direttamente.
+
+### TESS & mission
+
+- **Ricker et al. (2015)** — Transiting Exoplanet Survey Satellite. JATIS 1, 014003
+
+### Other cited
+
+- **Poyatos et al. (2026)** — [arXiv:2510.15453] — injection-recovery, recovery >80% for SNR≥5
+- **Vida et al. (2021)** — [TODO: verificare titolo e journal]
+- **Feinstein et al. (2020)** — [comparison §16 — AltaiPony on FFD, complementary]
+
+### Posizionamento vs cataloghi esistenti — verificato
+
+Copertura settoriale dei cataloghi principali:
+
+| Catalogo            | Settori                 | N stelle flaring | Metodo                        |
+| ------------------- | ----------------------- | ---------------- | ----------------------------- |
+| Günther et al. 2020 | S1–S2                   | 1,228            | custom pipeline               |
+| Yang & Liu 2023     | S1–S30                  | 26,935           | sigma-clip                    |
+| Pietras et al. 2022 | S1–S39                  | ~25,000          | WARPFINDER                    |
+| Seli et al. 2025    | S1–S69                  | 14,408           | flatwrm2 (LSTM)               |
+| **Questo lavoro**   | **S1–S96 (86 settori)** | **18,577**       | **MiniRocket+RF → AltaiPony** |
+
+**Conclusioni:**
+
+1. **Copertura S70–S96 è genuinamente nuova**: nessun catalogo esistente noto copre S70+. Seli 2025 si ferma a S69.
+2. **Metodologia ML+AltaiPony è distinta**: tutti i cataloghi esistenti usano sigma-clip o algoritmi automatizzati senza triage ML. Il nostro è il primo a usare time-series classification (MiniRocket) come filtro prima di AltaiPony.
+3. **Claim corretto**: "primo catalogo TESS con ML triage + AltaiPony event detection su S1–S96" — difendibile. Non "primo mission-wide" in assoluto (Pietras copre S1–S39, Seli S1–S69), ma **massima copertura** e **metodologia nuova**.
+4. **Lavrukhina 2025 = ZTF**, non comparabile — non va citato come catalogo TESS concorrente.
