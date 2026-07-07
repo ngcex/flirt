@@ -576,6 +576,39 @@ $a \ge 0.50$ & 6,561 (2.8\%) \\
 \end{tabular}
 \end{table}
 
+\subsection{Catalogue columns}
+\label{sec:catalog_columns}
+
+The published catalogue file \texttt{flare\_events\_S1-96.parquet} contains
+one row per robust flare event.
+Table~\ref{tab:columns} lists all columns.
+The denominator file \texttt{flare\_events\_S1-96\_stars.parquet} contains
+one row per (TIC,~sector) pair processed, with columns \texttt{TIC},
+\texttt{sector}, \texttt{prob\_mr} (classifier probability), \texttt{status}
+(\texttt{ok} or error string), and \texttt{n\_flares}.
+
+\begin{table}
+\centering
+\caption{Columns in \texttt{flare\_events\_S1-96.parquet}.}
+\label{tab:columns}
+\begin{tabular}{lll}
+\toprule
+Column & Unit & Description \\
+\midrule
+\texttt{TIC}      & ---    & TESS Input Catalog identifier \\
+\texttt{sector}   & ---    & TESS sector number (1--96) \\
+\texttt{prob\_mr} & ---    & \flirt{} classifier probability \\
+\texttt{tstart}   & d (BTJD) & Flare start time \\
+\texttt{tstop}    & d (BTJD) & Flare end time \\
+\texttt{ampl\_rec}& ---    & Reconstructed relative amplitude $a_\mathrm{rec}$ \\
+\texttt{dur}      & d      & Reconstructed flare duration \\
+\texttt{ed\_rec}  & s      & Equivalent duration (proxy for relative energy) \\
+\texttt{n\_flares}& ---    & Total flares on this (TIC, sector) \\
+\texttt{error}    & ---    & AltaiPony error flag (\texttt{None} if clean) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Catalogue purity}
 
 The false-positive rate of the \flarelc{} pipeline on flare-inactive
@@ -749,8 +782,42 @@ The FLATW'RM method of \citet{vida2018} is similarly event-oriented;
 neither it nor \textsc{stella} has been applied at the scale of the full
 TESS extended mission.
 
-\subsection{The incomplete pred\,$=0$ census}
+\subsection{Astrophysical interpretation of novel detections}
+\label{sec:astro_interp}
 
+The 2,099 genuine novel detections (Yang-observed, non-Yang-flaring stars
+with confirmed \flarelc{} events; \S\ref{sec:catalog}) likely populate
+the low-activity tail of the flaring star population.
+Yang et al.\ (2023) applied automated sigma-clipping with a fixed amplitude
+threshold, making their catalogue most complete for high-amplitude flares.
+Our cumulative morphology classifier is explicitly designed to recover
+stars with \emph{frequent, low-amplitude} events --- the regime where
+$\Delta$recall over sigma-clip reaches $+0.17$ to $+0.31$ at
+$0.01 \le A_\mathrm{max} \le 0.5$ (\S\ref{sec:comparison}).
+The 2,099 stars may therefore trace a fainter, more slowly-rotating
+population for which multi-flare cumulative patterns provide the only
+statistically significant detection signal.
+
+The large-amplitude flare tail carries the highest individual energy
+budget and has been the focus of habitability studies
+\citep[e.g.,][]{tilley2019}.
+The 65.3\% of events at $a_\mathrm{rec} < 0.05$, however, represent a
+physically distinct regime: individually sub-threshold events that are too
+weak to erode a planetary atmosphere in isolation but may contribute
+non-negligibly to the time-averaged UV and XUV flux through sheer
+repetition.
+Quantifying this cumulative photon dose requires integrating the
+low-amplitude end of the FFD and is a natural use case for the
+present catalogue.
+We defer a full FFD slope comparison to literature values and a
+stellar-demographic characterisation of the 18,577 flaring stars to
+follow-up work, which will require Teff and radius measurements from the
+TESS Input Catalog for the mission-wide sample.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+\paragraph{Incomplete pred\,$=0$ census.}
 Our classifier's recall is $\sim$0.61, meaning $\sim$39\% of genuinely
 flaring stars are assigned pred~$=0$ and excluded from the AltaiPony run.
 The event-level catalogue therefore represents a \emph{high-purity
@@ -759,19 +826,24 @@ Users constructing occurrence-rate or FFD studies should apply the selection
 function correction described in \S\ref{sec:completeness} and incorporate
 the injection--recovery curves (Fig.~\ref{fig:injrec}).
 
-\subsection{Small-amplitude events}
-
+\paragraph{Small-amplitude event purity.}
 65.3\% of the 232,187 robust events have $a_\mathrm{rec} < 0.05$.
 This regime is where AltaiPony's noise-floor, residual detrending
 systematics, and intrinsic stellar variability most plausibly mimic
 flare signatures.
 The 2.2\% per-star false-positive rate from the control arm constrains
-the population-level contamination, but event-level purity in the
-low-amplitude regime is not directly measured here.
-Future work with injection--recovery at $a < 0.05$ would constrain this.
+population-level contamination, but event-level purity in the low-amplitude
+regime is not independently measured here.
+Future work with injection--recovery at $a < 0.05$ would directly
+constrain this.
 
-\subsection{Extended mission coverage}
+\paragraph{No rotation or age data.}
+The catalogue provides no rotation periods or ages for the 18,577 flaring
+stars, which are required for activity--rotation studies.
+Cross-matching with rotation catalogs \citep[e.g.,][]{ilinpoppenhager2022}
+will be necessary for such follow-up.
 
+\paragraph{Extended mission coverage.}
 TESS sectors S70--S96 (covered here but not in any prior published catalogue)
 represent $\sim$2.5~yr of additional photometry.
 The 9,204 novel TICs in S31--S96 are stars for which no published
