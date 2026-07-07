@@ -861,6 +861,75 @@ same pipeline without retraining, provided their light-curve lengths
 exceed MIN\_NEEDED~$= 14{,}050$ cadences.
 
 
+\subsection{Stellar demographics and bolometric energies}
+\label{sec:demographics}
+
+\subsubsection{Teff distribution}
+
+Of the 18,577 flaring stars, 16,745 (90.1\%) have a $T_\mathrm{eff}$
+measurement in the TESS Input Catalog \citep[TIC v8;][]{stassun2019}.
+Fig.~\ref{fig:teff_dist} shows their distribution.
+The sample is dominated by M dwarfs: 8,504 stars (50.8\% of those with
+$T_\mathrm{eff}$) have $T_\mathrm{eff} \le 3{,}900$~K, consistent with
+the well-known preference of flare activity for fully and partially
+convective stars.
+The K-dwarf bin (3,900--5,200~K) contributes 3,314 stars (19.8\%),
+G dwarfs (5,200--6,000~K) add 2,302 (13.7\%), and F dwarfs
+(6,000--7,500~K) contribute 1,753 (10.5\%).
+The remaining 870 stars (5.2\%) have $T_\mathrm{eff} > 7{,}500$~K;
+their photometric variability may include contributions from pulsations or
+rotation rather than magnetic flares, and their events should be
+treated with caution without spectroscopic confirmation.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\columnwidth]{fig8_teff_dist}
+  \caption{$T_\mathrm{eff}$ distribution of the 18,577 flaring stars
+    from the TESS Input Catalog (16,745 with $T_\mathrm{eff}$; 90.1\%).
+    Vertical dotted lines mark approximate spectral type boundaries
+    (M/K at 3,900~K; K/G at 5,200~K; G/F at 6,000~K; F/A at 7,500~K).
+    M dwarfs dominate (50.8\%), consistent with the activity--convection
+    connection.}
+  \label{fig:teff_dist}
+\end{figure}
+
+\subsubsection{Bolometric flare energies}
+
+For the 15,877 flaring stars with both $T_\mathrm{eff}$ and radius in
+the TIC, we compute the quiescent bolometric luminosity
+$L_\mathrm{q} = 4\pi R_\star^2 \,\sigma_\mathrm{SB}\, T_\mathrm{eff}^4$
+and convert the AltaiPony equivalent duration $\mathrm{ED}$ to bolometric
+flare energy via
+\begin{equation}
+E_\mathrm{bol} = \mathrm{ED} \times L_\mathrm{q}.
+\label{eq:ebol}
+\end{equation}
+This yields $E_\mathrm{bol}$ for 180,808 events (77.9\% of the robust
+catalogue) on stars classified as DWARF with
+$T_\mathrm{eff} \le 7{,}000$~K (the magnetically active regime where
+equivalent-duration-to-energy conversion is physically meaningful).
+The energy range spans $10^{31}$--$10^{39}$~erg; the median is
+$10^{33.7}$~erg (Fig.~\ref{fig:ebol_dist}), consistent with
+moderate-energy M-dwarf white-light flares seen in other TESS surveys
+\citep{gunther2020,yang2023}.
+Events on GIANT-classified or $T_\mathrm{eff} > 7{,}000$~K targets are
+excluded from this subsample pending spectroscopic confirmation of their
+flare nature.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\columnwidth]{fig7_ebol_dist}
+  \caption{Bolometric flare energy distribution for 180,808 events on
+    DWARF stars with $T_\mathrm{eff} \le 7{,}000$~K.
+    Energies are computed via Eq.~\ref{eq:ebol} using TIC $T_\mathrm{eff}$
+    and radius.
+    The dashed red line marks the median ($10^{33.7}$~erg).
+    The distribution spans six orders of magnitude, from low-energy
+    microflare-class events (${\sim}10^{31}$~erg) to rare superflares
+    (${\sim}10^{39}$~erg).}
+  \label{fig:ebol_dist}
+\end{figure}
+
 %%====================================================================
 \section{Conclusions}
 \label{sec:conclusions}

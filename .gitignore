@@ -3,6 +3,8 @@ data/raw/
 data/processed/*
 !data/processed/flare_events_S1-96.parquet
 !data/processed/flare_events_S1-96_stars.parquet
+!data/processed/flare_events_S1-96_ebol.parquet
+!data/processed/tic_stellar_params.parquet
 
 # Models (except the published trained model)
 models/old/
@@ -25,3 +27,6 @@ __pycache__/
 
 # uv
 .python-version
+
+# Local notes
+TODO.md
