@@ -61,7 +61,7 @@ Our classifier combines the \minirocket{} time-series transform with a
 Random Forest (RF), achieving ROC-AUC $= 0.920 \pm 0.003$ and
 PR-AUC $= 0.829 \pm 0.025$ on held-out in-distribution data, and
 ROC-AUC $= 0.882$ on a fully independent out-of-distribution test
-using Yang et al.\ (2023) CVZ-North stars with zero overlap with the
+using \citet{yang2023} CVZ-North stars with zero overlap with the
 training set.
 Applying the classifier at a pre-registered threshold of 0.30 yields
 97,459 candidate flaring (TIC,~sector) pairs (8.0\%).
@@ -69,7 +69,7 @@ We subsequently run the \flarelc{} event detection pipeline
 \citep{ilin2021joss,ilinpoppenhager2022} on all 97,459 candidates,
 recovering 232,187 robust flare events (amplitude $0.01 \le a_\mathrm{rec}
 \le 1.0$) on 18,577 unique stars.
-Among these, 2,099 stars in S1--S30 are observed by Yang et al.\ (2023)
+Among these, 2,099 stars in S1--S30 are observed by \citet{yang2023}
 but not catalogued as flaring, constituting genuine novel detections;
 a further 9,204 stars lie in S31--S96, outside the Yang footprint, as
 a survey extension.
@@ -282,12 +282,12 @@ the ranking performance is robust to train/test split.
   \hfill
   \includegraphics[width=\columnwidth]{fig2_pr_curves}
   \caption{%
-    \textit{Left} (Fig.~1): Recall as a function of maximum flare amplitude
+    \textit{Left:} Recall as a function of maximum flare amplitude
     \ampmax{} for the in-distribution test set (black) and OOD
     PDC\_NOIP~$\ge 40$ population (red), with the sigma-clip operating
     point shown for comparison. Shaded bands are Wilson 95\% confidence
     intervals per bin.
-    \textit{Right} (Fig.~2): Precision--recall curves for in-distribution
+    \textit{Right:} Precision--recall curves for in-distribution
     (solid) and OOD PDC\_NOIP~$\ge 40$ (dashed) populations; sigma-clip
     best operating point shown as a filled circle.}
   \label{fig:completeness}
@@ -423,16 +423,17 @@ beyond the flare-count effect.
 
 \begin{table}
 \centering
-\caption{Cross-population and cross-sector generalisation.}
+\footnotesize
+\caption{Cross-population and cross-sector generalisation. Thresholds: @0.50 for in-distribution rows; @0.30 for cross-sector rows.}
 \label{tab:ood}
-\begin{tabular}{lcccc}
+\begin{tabular}{lcccr}
 \toprule
-Test & N & Recall & Precision & ROC-AUC \\
+Test & $N$ & Recall & Prec. & AUC \\
 \midrule
-In-dist (noip~$<$~40)      & 723  & 0.596 & 0.959 & 0.922 \\
-OOD noip~$\ge$~40          & 5441 & 0.175 & 1.000 & 0.885 \\
-Cross-sector S29 (@0.30)   & 896  & 0.461 & 0.972 & 0.865 \\
-CVZ-North Yang (@0.30)     & 546  & 0.628 & ---   & 0.882 \\
+In-dist (noip~$<$~40)   & 723  & 0.596 & 0.959 & 0.922 \\
+OOD (noip~$\ge$~40)     & 5441 & 0.175 & 1.000 & 0.885 \\
+Cross-sector S29        & 896  & 0.461 & 0.972 & 0.865 \\
+CVZ-North Yang+23       & 546  & 0.628 & ---   & 0.882 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -498,7 +499,8 @@ and the extended missions through S96.
 (TIC, sector) pairs classified & 1,218,150 \\
 pred~$= 1$ (flaring candidates) & 97,459 (8.0\%) \\
 pred~$= 0$ & 1,120,691 (92.0\%) \\
-Excluded sectors (short LCs) & S3, 8, 35, 49, 50, 60, 73, 77, 78, 91 \\
+Excluded sectors (short LCs) & S3, S8, S35, S49, S50, S60, \\
+                             & S73, S77, S78, S91 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -550,25 +552,26 @@ the lower cut reduces low-$\mathrm{SNR}$ artefacts.
 
 \begin{table}
 \centering
+\footnotesize
 \caption{AltaiPony event-detection statistics.}
 \label{tab:catalog}
-\begin{tabular}{lr}
+\begin{tabular}{p{4.0cm}r}
 \toprule
 (TIC, sector) processed & 97,459 \\
 Pipeline OK & 90,351 (92.7\%) \\
 Failed (fetch / detrend) & 7,108 (7.3\%) \\
 \midrule
-(TIC, sector) with $\ge 1$ robust flare & 39,469 / 97,459 (40.5\%) \\
-\hspace{6pt} (OK only denominator) & 39,469 / 90,351 (43.7\%) \\
+With $\ge 1$ robust flare & 39,469 / 97,459 (40.5\%) \\
+\quad (using OK denominator only) & 39,469 / 90,351 (43.7\%) \\
 Unique TICs processed & 45,047 \\
-Unique TICs with $\ge 1$ robust flare & 18,577 (41.2\%) \\
+Unique TICs with $\ge 1$ robust flare & 18,577 \\
 \midrule
 Total event rows (all amplitudes) & 409,745 \\
 Robust events ($0.01 \le a \le 1.0$) & 232,187 \\
 Median $a_\mathrm{rec}$ & 0.032 (3.2\%) \\
 Median robust events per flaring star & 4 \\
 \midrule
-\multicolumn{2}{l}{\textit{Amplitude distribution (robust events)}} \\
+\multicolumn{2}{l}{\textit{Amplitude distribution}} \\
 $a < 0.05$ & 151,677 (65.3\%) \\
 $0.05 \le a < 0.10$ & 36,370 (15.7\%) \\
 $0.10 \le a < 0.50$ & 37,579 (16.2\%) \\
@@ -590,22 +593,23 @@ one row per (TIC,~sector) pair processed, with columns \texttt{TIC},
 
 \begin{table}
 \centering
+\footnotesize
 \caption{Columns in \texttt{flare\_events\_S1-96.parquet}.}
 \label{tab:columns}
-\begin{tabular}{lll}
+\begin{tabular}{llp{3.8cm}}
 \toprule
 Column & Unit & Description \\
 \midrule
 \texttt{TIC}      & ---    & TESS Input Catalog identifier \\
 \texttt{sector}   & ---    & TESS sector number (1--96) \\
 \texttt{prob\_mr} & ---    & \flirt{} classifier probability \\
-\texttt{tstart}   & d (BTJD) & Flare start time \\
-\texttt{tstop}    & d (BTJD) & Flare end time \\
-\texttt{ampl\_rec}& ---    & Reconstructed relative amplitude $a_\mathrm{rec}$ \\
-\texttt{dur}      & d      & Reconstructed flare duration \\
-\texttt{ed\_rec}  & s      & Equivalent duration (proxy for relative energy) \\
-\texttt{n\_flares}& ---    & Total flares on this (TIC, sector) \\
-\texttt{error}    & ---    & AltaiPony error flag (\texttt{None} if clean) \\
+\texttt{tstart}   & BTJD   & Flare start time \\
+\texttt{tstop}    & BTJD   & Flare end time \\
+\texttt{ampl\_rec}& ---    & Reconstructed amplitude $a_\mathrm{rec}$ \\
+\texttt{dur}      & d      & Reconstructed duration \\
+\texttt{ed\_rec}  & s      & Equivalent duration (rel.\ energy proxy) \\
+\texttt{n\_flares}& ---    & Flares on this (TIC, sector) \\
+\texttt{error}    & ---    & AltaiPony error (\texttt{None} if clean) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -642,15 +646,16 @@ with distinct scientific interpretation.
 
 \begin{table}
 \centering
+\footnotesize
 \caption{Novel TIC decomposition.}
 \label{tab:novel}
-\begin{tabular}{lrl}
+\begin{tabular}{p{3.5cm}rl}
 \toprule
 Component & $N_\mathrm{TIC}$ & Description \\
 \midrule
-S1--S30, Yang-observed, non-flagged & 2,099 & discovery vs Yang \\
-S31--S96, outside Yang footprint & 9,204 & survey extension \\
-S1--S30, not in Yang table & 0 & --- \\
+S1--S30, Yang+23, not flagged & 2,099 & discovery \\
+S31--S96, outside Yang+23     & 9,204 & survey ext. \\
+S1--S30, not in Yang+23       & 0     & --- \\
 \midrule
 Total & 11,303 & \\
 \bottomrule
@@ -712,22 +717,22 @@ Overall   & 18,742 & 13.0\% & 185 & 11.4\% \\
 
 Table~\ref{tab:catalogs} places our work in context.
 
-\begin{table}
+\begin{table*}
 \centering
 \caption{Comparison of recent TESS flare catalogues.}
 \label{tab:catalogs}
-\begin{tabular}{lcrl}
+\begin{tabular}{lcrp{5.5cm}}
 \toprule
 Reference & Sectors & $N_\star$ flaring & Method \\
 \midrule
-\citet{gunther2020}   & S1--2   & 1,228  & matched filter \\
-\citet{yang2023}      & S1--30  & 26,935 & sigma-clip \\
+\citet{gunther2020}   & S1--2   & 1,228        & matched filter \\
+\citet{yang2023}      & S1--30  & 26,935       & sigma-clip \\
 \citet{pietras2022}   & S1--39  & $\sim$25,000 & WARPFINDER \\
-\citet{seli2025}      & S1--69  & 14,408 & flatwrm2 (LSTM) \\
-\textbf{This work}    & \textbf{S1--96} & \textbf{18,577} & \textbf{MiniRocket + \flarelc{}} \\
+\citet{seli2025}      & S1--69  & 14,408       & flatwrm2 (LSTM) \\
+\textbf{This work}    & \textbf{S1--96} & \textbf{18,577} & \textbf{MiniRocket+RF + \flarelc{}} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 Three points distinguish our catalogue.
 (i) \emph{Sector coverage:} we extend the widest existing TESS flare
