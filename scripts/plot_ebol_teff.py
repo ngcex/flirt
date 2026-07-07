@@ -24,7 +24,7 @@ ev = pd.read_parquet("data/processed/flare_events_S1-96_ebol.parquet")
 tic = pd.read_parquet("data/processed/tic_stellar_params.parquet")
 
 # Clean: positive ed_rec, positive e_bol, DWARF + Teff <= 7000K for "magnetic" sample
-ev_clean = ev[(ev["ed_rec"] > 0) & (ev["e_bol_erg"] > 0)].copy()
+ev_clean = ev[(ev["ed_rec"] > 0) & (ev["e_tess_erg"] > 0)].copy()
 ev_dwarf = ev_clean[
     (ev_clean["lumclass"] == "DWARF") & (ev_clean["Teff"] <= 7000)
 ].copy()
@@ -32,22 +32,22 @@ ev_dwarf = ev_clean[
 print(f"All events with E_bol: {len(ev_clean):,}")
 print(f"DWARF Teff<=7000 events: {len(ev_dwarf):,}")
 print(
-    f"E_bol range (DWARF): {ev_dwarf['e_bol_erg'].min():.2e} – {ev_dwarf['e_bol_erg'].max():.2e} erg"
+    f"E_bol range (DWARF): {ev_dwarf['e_tess_erg'].min():.2e} – {ev_dwarf['e_tess_erg'].max():.2e} erg"
 )
-print(f"Median E_bol (DWARF): {ev_dwarf['e_bol_erg'].median():.2e} erg")
+print(f"Median E_bol (DWARF): {ev_dwarf['e_tess_erg'].median():.2e} erg")
 
 # ── Figure 7: E_bol distribution ─────────────────────────────────────────────
 fig, ax = plt.subplots(figsize=(5.5, 4))
 
-log_e = np.log10(ev_dwarf["e_bol_erg"].dropna())
+log_e = np.log10(ev_dwarf["e_tess_erg"].dropna())
 bins = np.arange(log_e.min() - 0.25, log_e.max() + 0.5, 0.25)
 
 ax.hist(log_e, bins=bins, color="#2166ac", alpha=0.85, edgecolor="white", linewidth=0.3)
 
-ax.set_xlabel(r"$\log_{10}(E_\mathrm{bol}\ [\mathrm{erg}])$")
+ax.set_xlabel(r"$\log_{10}(E_\mathrm{TESS}\ [\mathrm{erg}])$")
 ax.set_ylabel("Number of events")
 ax.set_title(
-    f"Bolometric flare energy distribution\n"
+    f"TESS-band flare energy distribution\n"
     f"({len(ev_dwarf):,} events, DWARF stars, $T_\\mathrm{{eff}} \\leq 7000$~K)"
 )
 ax.set_yscale("log")
@@ -127,7 +127,7 @@ for label, count in counts.items():
 print(f"  Total with Teff: {total:,} / {len(tic):,} ({100*total/len(tic):.1f}%)")
 
 print("\n--- E_bol summary (DWARF, Teff<=7000K) ---")
-log_e_all = np.log10(ev_dwarf["e_bol_erg"].dropna())
+log_e_all = np.log10(ev_dwarf["e_tess_erg"].dropna())
 print(f"  N events: {len(log_e_all):,}")
 print(f"  log E_bol 5th pct: {np.percentile(log_e_all, 5):.2f}")
 print(f"  log E_bol median:  {np.percentile(log_e_all, 50):.2f}")

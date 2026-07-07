@@ -20,7 +20,7 @@
 \newcommand{\nfl}{$N_\mathrm{fl}$}
 \newcommand{\ampmax}{$A_\mathrm{max}$}
 \newcommand{\amprec}{$a_\mathrm{rec}$}
-\newcommand{\ebol}{$E_\mathrm{bol}$}
+\newcommand{\ebol}{$E_\mathrm{TESS}$}
 %% Math-mode-safe variants (use inside equations)
 \newcommand{\nflm}{N_\mathrm{fl}}
 \newcommand{\ampmaxm}{A_\mathrm{max}}
@@ -376,7 +376,7 @@ where any threshold method succeeds.
 \subsection{FFD preservation}
 
 The RF-classified sample preserves the aggregate flare frequency distribution
-(FFD): the power-law slope on the bolometric energy axis is $-0.518$
+(FFD): the power-law slope on the estimated TESS-band energy axis is $-0.518$
 (RF-selected, $n = 634$) vs $-0.517$ (ground truth, $n = 702$),
 a difference of $-0.2\%$.
 This confirms that the classifier selects stars uniformly across the
@@ -811,15 +811,13 @@ low-amplitude end of the FFD and is a natural use case for the
 present catalogue.
 The aggregate cumulative FFD slope of the S1--S2 validation sample is
 $\alpha = -0.518$ (RF-classified; \S\ref{sec:classifier}).
-This is shallower than the typical M-dwarf value
-\citep[$\alpha \approx -1.5$ for M2.5--M5;][]{ilinpoppenhager2022},
-but a direct comparison is confounded by our mixed-spectral-type sample:
-the S1--S2 sample spans the full Hertzsprung--Russell diagram, and the
-inclusion of hotter, less active FGK stars with fewer high-energy events
-naturally flattens the aggregate FFD slope.
-A spectral-type-stratified FFD comparison will require Teff and radius
-measurements from the TESS Input Catalog for the mission-wide sample and
-is left for follow-up work.
+A meaningful comparison with literature FFD slopes requires
+spectral-type-matched sub-samples, because mixing FGK and M dwarfs in
+the aggregate changes the effective slope relative to pure M-dwarf
+samples \citep[e.g.,][]{davenport2016,ilinpoppenhager2022}.
+Such a stratified comparison will become possible once $T_\mathrm{eff}$
+and radius measurements from the TESS Input Catalog are matched to the
+mission-wide sample and is left for follow-up work.
 
 \subsection{Limitations}
 \label{sec:limitations}
@@ -861,7 +859,7 @@ same pipeline without retraining, provided their light-curve lengths
 exceed MIN\_NEEDED~$= 14{,}050$ cadences.
 
 
-\subsection{Stellar demographics and bolometric energies}
+\subsection{Stellar demographics and TESS-band flare energies}
 \label{sec:demographics}
 
 \subsubsection{Teff distribution}
@@ -893,25 +891,34 @@ treated with caution without spectroscopic confirmation.
   \label{fig:teff_dist}
 \end{figure}
 
-\subsubsection{Bolometric flare energies}
+\subsubsection{TESS-band flare energies}
 
-For the 15,877 flaring stars with both $T_\mathrm{eff}$ and radius in
-the TIC, we compute the quiescent bolometric luminosity
-$L_\mathrm{q} = 4\pi R_\star^2 \,\sigma_\mathrm{SB}\, T_\mathrm{eff}^4$
-and convert the AltaiPony equivalent duration $\mathrm{ED}$ to bolometric
-flare energy via
+The AltaiPony equivalent duration $\mathrm{ED}$ is defined relative to
+the quiescent flux in the TESS bandpass, so the directly computable
+quantity is the \emph{TESS-band flare energy}
 \begin{equation}
-E_\mathrm{bol} = \mathrm{ED} \times L_\mathrm{q}.
-\label{eq:ebol}
+E_\mathrm{TESS} = \mathrm{ED} \times L_{\star,\mathrm{TESS}},
+\label{eq:etess}
 \end{equation}
-This yields $E_\mathrm{bol}$ for 180,808 events (77.9\% of the robust
-catalogue) on stars classified as DWARF with
-$T_\mathrm{eff} \le 7{,}000$~K (the magnetically active regime where
-equivalent-duration-to-energy conversion is physically meaningful).
-The energy range spans $10^{31}$--$10^{39}$~erg; the median is
-$10^{33.7}$~erg (Fig.~\ref{fig:ebol_dist}), consistent with
-moderate-energy M-dwarf white-light flares seen in other TESS surveys
-\citep{gunther2020,yang2023}.
+where $L_{\star,\mathrm{TESS}}$ is the stellar luminosity integrated over
+the TESS response function.
+As an approximation we estimate
+$L_{\star,\mathrm{TESS}} \approx f_\mathrm{TESS}(T_\mathrm{eff})\,
+4\pi R_\star^2\,\sigma_\mathrm{SB}\,T_\mathrm{eff}^4$,
+where $f_\mathrm{TESS}$ is the fraction of the stellar bolometric flux
+falling in the TESS band; for M dwarfs this is ${\sim}$0.3--0.5.
+In the present catalogue we adopt the full bolometric luminosity
+$L_\mathrm{q} = 4\pi R_\star^2\,\sigma_\mathrm{SB}\,T_\mathrm{eff}^4$
+using $T_\mathrm{eff}$ and radius from the TIC, which overestimates
+$L_{\star,\mathrm{TESS}}$ by a factor of ${\sim}2$--3 for M dwarfs and
+more for hotter stars; the resulting $E_\mathrm{TESS}$ values are
+therefore upper limits on the true TESS-band energy and lower limits on
+the bolometric flare energy \citep[which additionally requires a
+spectral model of the flare emission;][]{hawley2014}.
+For 180,808 events (77.9\% of the robust catalogue) on stars classified
+as DWARF with $T_\mathrm{eff} \le 7{,}000$~K, the estimated energy
+range spans $10^{31}$--$10^{39}$~erg; the median is $10^{33.7}$~erg
+(Fig.~\ref{fig:ebol_dist}).
 Events on GIANT-classified or $T_\mathrm{eff} > 7{,}000$~K targets are
 excluded from this subsample pending spectroscopic confirmation of their
 flare nature.
@@ -919,14 +926,15 @@ flare nature.
 \begin{figure}
   \centering
   \includegraphics[width=\columnwidth]{fig7_ebol_dist}
-  \caption{Bolometric flare energy distribution for 180,808 events on
-    DWARF stars with $T_\mathrm{eff} \le 7{,}000$~K.
-    Energies are computed via Eq.~\ref{eq:ebol} using TIC $T_\mathrm{eff}$
-    and radius.
+  \caption{TESS-band flare energy distribution for 180,808 events on
+    DWARF stars with $T_\mathrm{eff} \le 7{,}000$~K, estimated as
+    $E_\mathrm{TESS} = \mathrm{ED} \times L_\mathrm{q}$ using TIC
+    $T_\mathrm{eff}$ and radius (Eq.~\ref{eq:etess}).
+    Values are upper limits on the true TESS-band energy and lower
+    limits on the bolometric energy (see text).
     The dashed red line marks the median ($10^{33.7}$~erg).
-    The distribution spans six orders of magnitude, from low-energy
-    microflare-class events (${\sim}10^{31}$~erg) to rare superflares
-    (${\sim}10^{39}$~erg).}
+    The distribution spans six orders of magnitude, from microflare-class
+    events (${\sim}10^{31}$~erg) to rare superflares (${\sim}10^{39}$~erg).}
   \label{fig:ebol_dist}
 \end{figure}
 

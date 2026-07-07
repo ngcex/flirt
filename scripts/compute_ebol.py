@@ -1,8 +1,8 @@
 """
-Compute bolometric flare energies (E_bol) for all robust flare events.
+Compute bolometric flare energies (E_tess) for all robust flare events.
 
 Method (Davenport 2014, Ilin & Poppenhäger 2022):
-  E_bol = ed_rec [s] * L_quiesc [erg/s]
+  E_tess = ed_rec [s] * L_quiesc [erg/s]
 
 where:
   L_quiesc = 4 * pi * (d [cm])^2 * sigma_SB * Teff^4 * (R [cm])^2
@@ -135,18 +135,18 @@ def main():
         how="left",
     )
 
-    # E_bol = ed_rec [s] * L_quiesc [erg/s] → erg
-    merged["e_bol_erg"] = merged["ed_rec"] * merged["L_quiesc_erg_s"]
+    # E_tess = ed_rec [s] * L_quiesc [erg/s] → erg
+    merged["e_tess_erg"] = merged["ed_rec"] * merged["L_quiesc_erg_s"]
 
-    n_with_ebol = merged["e_bol_erg"].notna().sum()
+    n_with_ebol = merged["e_tess_erg"].notna().sum()
     print(
-        f"\nE_bol computed for {n_with_ebol:,} / {len(merged):,} events "
+        f"\nE_tess computed for {n_with_ebol:,} / {len(merged):,} events "
         f"({100*n_with_ebol/len(merged):.1f}%)"
     )
     print(
-        f"E_bol range: {merged['e_bol_erg'].min():.2e} – {merged['e_bol_erg'].max():.2e} erg"
+        f"E_tess range: {merged['e_tess_erg'].min():.2e} – {merged['e_tess_erg'].max():.2e} erg"
     )
-    print(f"Median E_bol: {merged['e_bol_erg'].median():.2e} erg")
+    print(f"Median E_tess: {merged['e_tess_erg'].median():.2e} erg")
 
     merged.to_parquet(OUTPUT_PATH, index=False)
     print(f"\nSaved to {OUTPUT_PATH}")
