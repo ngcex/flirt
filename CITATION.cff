@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software or catalogue, please cite it as below."
+type: software
+title: "TESS MiniRocket Flare Catalogue"
+abstract: >
+  Mission-wide stellar flare detection across TESS Sectors 1–96 using
+  MiniRocket + Random Forest on 2-minute cadence SPOC light curves.
+  Produces a catalogue of 232,187 robust flare events from 11,303 flaring
+  stars across 97,459 surveyed targets.
+authors:
+  - family-names: Cecere
+    given-names: N.
+repository-code: "https://github.com/ngcex/tess-flare-catalog"
+license: MIT
+version: "1.0.0"
+date-released: "2025-01-01"
+preferred-citation:
+  type: article
+  title: >
+    A MiniRocket Classifier for Stellar Flares in TESS:
+    11,303 Flaring Stars across 96 Sectors
+  authors:
+    - family-names: Cecere
+      given-names: N.
+  journal: "Monthly Notices of the Royal Astronomical Society"
+  year: 2025
+  notes: "submitted"

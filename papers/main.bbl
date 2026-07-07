@@ -21,14 +21,40 @@
 {Breiman} L.,  2001, \mn@doi [Machine Learning] {10.1023/A:1010933404324}, 45,
   5
 
+\bibitem[\protect\citeauthoryear{{Davenport}}{{Davenport}}{2016}]{davenport2016}
+{Davenport} J. R.~A.,  2016, \mn@doi [\apj] {10.3847/0004-637X/829/1/23}, 829,
+  23
+
 \bibitem[\protect\citeauthoryear{{Dempster}, {Petitjean}  \& {Webb}}{{Dempster}
-  et~al.}{2020}]{dempster2020}
-{Dempster} A.,  {Petitjean} F.,   {Webb} G.~I.,  2020, arXiv e-prints
+  et~al.}{2020a}]{dempster2020}
+{Dempster} A.,  {Petitjean} F.,   {Webb} G.~I.,  2020a, arXiv e-prints
+
+\bibitem[\protect\citeauthoryear{{Dempster}, {Petitjean}  \& {Webb}}{{Dempster}
+  et~al.}{2020b}]{dempster2020rocket}
+{Dempster} A.,  {Petitjean} F.,   {Webb} G.~I.,  2020b, \mn@doi [Data Mining
+  and Knowledge Discovery] {10.1007/s10618-020-00701-z}, 34, 1454
+
+\bibitem[\protect\citeauthoryear{{Feinstein}, {Montet}  \&
+  {Ansdell}}{{Feinstein} et~al.}{2020a}]{feinstein2020joss}
+{Feinstein} A.~D.,  {Montet} B.~T.,   {Ansdell} M.,  2020a, \mn@doi [Journal of
+  Open Source Software] {10.21105/joss.02347}, 5, 2347
+
+\bibitem[\protect\citeauthoryear{{Feinstein} et~al.}{{Feinstein}
+  et~al.}{2020b}]{feinstein2020}
+{Feinstein} A.~D.,  et~al., 2020b, \mn@doi [\aj] {10.3847/1538-3881/abac0a},
+  160, 219
 
 \bibitem[\protect\citeauthoryear{{G{\"u}nther} et~al.}{{G{\"u}nther}
   et~al.}{2020}]{gunther2020}
 {G{\"u}nther} M.~N.,  et~al., 2020, \mn@doi [\aj] {10.3847/1538-3881/ab5d3a},
   159, 60
+
+\bibitem[\protect\citeauthoryear{{Hawley}, {Davenport}, {Kowalski},
+  {Wisniewski}, {Hebb}, {Deitrick}  \& {Hilton}}{{Hawley}
+  et~al.}{2014}]{hawley2014}
+{Hawley} S.~L.,  {Davenport} J. R.~A.,  {Kowalski} A.~F.,  {Wisniewski} J.~P.,
+  {Hebb} L.,  {Deitrick} R.,   {Hilton} E.~J.,  2014, \mn@doi [\apj]
+  {10.1088/0004-637X/797/2/121}, 797, 121
 
 \bibitem[\protect\citeauthoryear{{Ilin}}{{Ilin}}{2021}]{ilin2021joss}
 {Ilin} E.,  2021, \mn@doi [Journal of Open Source Software]
@@ -38,6 +64,25 @@
   {Poppenhäger}}{2022}]{ilinpoppenhager2022}
 {Ilin} E.,  {Poppenhäger} K.,  2022, \mn@doi [\mnras]
   {10.1093/mnras/stac1232}, 513, 4579
+
+\bibitem[\protect\citeauthoryear{{Ismail Fawaz}, {Lucas}, {Forestier},
+  {Pelletier}, {Schmidt}  et~al.}{{Ismail Fawaz}
+  et~al.}{2020}]{fawaz2020inception}
+{Ismail Fawaz} H.,  {Lucas} B.,  {Forestier} G.,  {Pelletier} C.,  {Schmidt}
+  D.~F.,   et~al., 2020, \mn@doi [Data Mining and Knowledge Discovery]
+  {10.1007/s10618-020-00710-y}, 34, 1936
+
+\bibitem[\protect\citeauthoryear{{Mahabal} et~al.}{{Mahabal}
+  et~al.}{2019}]{mahabal2019}
+{Mahabal} A.,  et~al., 2019, \mn@doi [\pasp] {10.1088/1538-3873/aaf3fa}, 131,
+  038002
+
+\bibitem[\protect\citeauthoryear{{Middlehurst}, {Large}, {Flynn}, {Lines},
+  {Bostrom}  \& {Bagnall}}{{Middlehurst}
+  et~al.}{2021}]{middlehurst2021hivecote}
+{Middlehurst} M.,  {Large} J.,  {Flynn} M.,  {Lines} J.,  {Bostrom} A.,
+  {Bagnall} A.,  2021, \mn@doi [Machine Learning] {10.1007/s10994-021-06057-9},
+  110, 3211
 
 \bibitem[\protect\citeauthoryear{{Pietras}, {Falewicz}, {Siarkowski}, {Bicz}
   \& {Preś}}{{Pietras} et~al.}{2022}]{pietras2022}
@@ -52,6 +97,21 @@
 \bibitem[\protect\citeauthoryear{{Seli} et~al.}{{Seli} et~al.}{2025}]{seli2025}
 {Seli} B.,  et~al., 2025, \mn@doi [\aap] {10.1051/0004-6361/202451926}, 694,
   A160
+
+\bibitem[\protect\citeauthoryear{{Tilley}, {Segura}, {Meadows}, {Hawley}  \&
+  {Davenport}}{{Tilley} et~al.}{2019}]{tilley2019}
+{Tilley} M.~A.,  {Segura} A.,  {Meadows} V.~S.,  {Hawley} S.~L.,   {Davenport}
+  J. R.~A.,  2019, \mn@doi [Astrobiology] {10.1089/ast.2017.1794}, 19, 64
+
+\bibitem[\protect\citeauthoryear{{Vida} \& {Roettenbacher}}{{Vida} \&
+  {Roettenbacher}}{2018}]{vida2018}
+{Vida} K.,  {Roettenbacher} R.~M.,  2018, \mn@doi [\aap]
+  {10.1051/0004-6361/201833194}, 616, A163
+
+\bibitem[\protect\citeauthoryear{{Walkowicz} et~al.}{{Walkowicz}
+  et~al.}{2011}]{walkowicz2011}
+{Walkowicz} L.~M.,  et~al., 2011, \mn@doi [\aj] {10.1088/0004-6256/141/2/50},
+  141, 50
 
 \bibitem[\protect\citeauthoryear{{Yang} \& {Liu}}{{Yang} \&
   {Liu}}{2023}]{yang2023}

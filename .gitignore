@@ -1,11 +1,14 @@
-# Data (too large to commit)
+# Data (too large to commit — except the published catalogue)
 data/raw/
-data/processed/
+data/processed/*
+!data/processed/flare_events_S1-96.parquet
+!data/processed/flare_events_S1-96_stars.parquet
 
-# Models
+# Models (except the published trained model)
 models/old/
 models/*.pkl
 models/*.joblib
+!models/minirocket_RF_cross_sector.joblib
 
 # Python
 __pycache__/
