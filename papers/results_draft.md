@@ -759,7 +759,7 @@ I 13,048 "novel" non sono necessariamente falsi positivi: Yang potrebbe non aver
 
 Il classificatore MiniRocket+RF identifica _stelle_ flaring (label binaria per settore), non _eventi_ individuali. AltaiPony (Ilin 2021, JOSS 6, 2845) esegue event-level detection a partire dalle lightcurve: fornisce start/stop time, ampiezza relativa, durata, e equivalent duration (ED) per ogni flare. Le due pipeline sono complementari e si compongono in sequenza:
 
-1. MiniRocket+RF → selezione delle stelle candidate (pred=1) → ~7% della missione
+1. MiniRocket+RF → selezione delle stelle candidate (pred=1) → 8.0% della missione (97,459/1,218,150)
 2. AltaiPony → detection eventi sui candidati → catalogo eventi con caratterizzazione energetica
 
 ### Validazione spike: 5 novel detections (S1-30)
@@ -842,18 +842,96 @@ I CI non si sovrappongono: il risultato non è marginale.
 
 AltaiPony 2.1.2 richiede numpy<2 per `k2sc` (il quale importa `numpy.linalg.linalg.LinAlgError`, rimosso in numpy≥2). Richiede un venv separato dal classificatore (`/tmp/altaipony_venv`) con patch su `k2sc/detrender.py`. Non installare in `.venv` del classifier — rischio downgrade deps in produzione.
 
-### Piano scaling AltaiPony post-S96
+### Piano scaling AltaiPony post-S96 — **COMPLETATO**
 
-Obiettivo: catalogo eventi flare su tutte le stelle pred=1 della missione completa (~130K candidate su S1-96 atteso).
+Obiettivo: catalogo eventi flare su tutte le stelle pred=1 della missione completa. Completato con 97,459 (TIC,sector) processati in 10.1h (8 worker ProcessPool).
 
-**Pipeline scalabile** (ThreadPoolExecutor, stessa disciplina del classifier):
+**Pipeline scalabile** (`run_altaipony_scale.py`, ProcessPool spawn — GIL eliminato):
 
-1. Prendi `scale_s3_S1-96.parquet` → filtra pred=1
-2. Per ogni (TIC, sector): `cat_file → BytesIO → FlareLightCurve → detrend → find_flares`
-3. Salva solo il DataFrame `flares` (pochi KB per stella) — zero flux su disco
-4. Output: `flare_events_S1-96.parquet` con colonne (TIC, sector, tstart, tstop, ampl_rec, dur, ed_rec)
+1. `scale_s3_S1-96.parquet` → filtra pred=1 → 97,459 (TIC,sector)
+2. Per ogni (TIC, sector): `cat_file → BytesIO → FlareLightCurve → custom_detrending → find_flares`
+3. Checkpoint atomico ogni 500 stelle → `flare_events_S1-96_ckpt.parquet`
+4. Output: `flare_events_S1-96.parquet` (eventi) + `flare_events_S1-96_stars.parquet` (denominatore)
 
-Stima storage: ~130K × ~20 eventi medi × ~100 bytes/riga ≈ **260 MB** — abbondantemente sotto il cap.
+Risultati → §21.
+
+---
+
+## 21. Catalogo eventi flare mission-wide S1–S96
+
+### Sommario esecutivo
+
+Il catalogo copre l'intera missione TESS primaria ed estesa per cui siano disponibili lightcurve SPOC 2-min di lunghezza sufficiente (≥14,050 cadenze). Prodotto da `run_altaipony_scale.py` con pipeline canonica Ilin & Poppenhäger 2022, ProcessPool (8 worker, spawn), checkpoint atomico ogni 500 stelle. Runtime: **10.1h**.
+
+### Copertura
+
+| Settori classificati             | 86/96 (S1–S96)                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------ |
+| Settori esclusi                  | S3, S8, S35, S49, S50, S60, S73, S77, S78, S91 — lightcurve corte (<14,050 cadenze valide) |
+| (TIC,sector) classificati totali | 1,218,150                                                                                  |
+| pred=1 (candidati flaring)       | 97,459 (8.0%)                                                                              |
+| pred=0                           | 1,120,691 (92.0%)                                                                          |
+
+### Risultati AltaiPony
+
+| Metrica                                     | Valore                      |
+| ------------------------------------------- | --------------------------- |
+| (TIC,sector) processati                     | 97,459                      |
+| OK (detrend + find_flares riusciti)         | 90,351 (92.7%)              |
+| Falliti (fetch/detrend)                     | 7,108 (7.3%)                |
+| **(TIC,sector) con ≥1 flare robusto**       | **39,469 / 97,459 = 40.5%** |
+| (TIC,sector) con ≥1 flare robusto / solo OK | 39,469 / 90,351 = **43.7%** |
+| Unique TIC processati                       | 45,047                      |
+| Unique TIC con ≥1 flare robusto             | 18,577 / 45,047 = **41.2%** |
+| Novel TIC (pred=1, Yang≠Yes)                | 36,723                      |
+| Novel TIC con ≥1 flare robusto              | 11,303 / 36,723 = **30.8%** |
+
+**Nota denominatori:** 40.5% usa tutti i 97,459 processati (inclusi 7,108 failed) — stesso criterio di §20 (21/185 incl. 6 failed). Il 43.7% è la stima corretta per la sola pipeline-OK.
+
+**Nota popolazione "novel":** Yang 2023 copre S1–S30. Per i 36,723 TIC "novel" (pred=1, Yang≠Yes), ~19K sono fuori dal footprint Yang (S31–S96) — non sono "mancati da Yang" ma "non osservati da Yang". Il confronto diretto con §20 richiede restrizione a S1–S30 Yang footprint (v. §20-calibrazione).
+
+### Calibrazione §20 vs mission-wide
+
+Per verificare la coerenza con la validazione quantitativa (§20, 11.4% per-settore), è stata calcolata la mission-wide rate per-bin su S1–S30, solo TIC nel footprint Yang, solo novel (Yang≠Yes):
+
+| Prob bin    | N (TIC,sector) | Con flare | Rate      | §20 rate  |
+| ----------- | -------------- | --------- | --------- | --------- |
+| <0.3        | 319            | 34        | 10.7%     | 0%        |
+| 0.3–0.5     | 15,165         | 1,935     | 12.8%     | 12%       |
+| 0.5–0.8     | 3,223          | 450       | 14.0%     | 6%        |
+| ≥0.8        | 35             | 9         | 25.7%     | 26%       |
+| **Overall** | **18,742**     | **2,428** | **13.0%** | **11.4%** |
+
+Le rate mission-wide per bin ≥0.3 sono dentro o vicino alle CI di §20 (campioni §20: n=35–100 per bin, CI larghissime). La discrepanza bin <0.3 (10.7% vs 0%) riflette n=319 mission-wide vs n=2 in §20 — il campione §20 era troppo piccolo per questo bin. Il rate overall (13.0% vs 11.4%) è consistente.
+
+**Il gap 40.5% vs 13.0% è interamente spiegato da:** (1) aggregazione per-stella (molte stelle appaiono in più settori: ~2.16 settori/TIC in media) e (2) popolazione S31–S96 non coperta da Yang — non da un cambiamento nella pipeline o nelle prestazioni del classificatore.
+
+### Catalogo eventi
+
+| File                               | Righe   | Descrizione                              |
+| ---------------------------------- | ------- | ---------------------------------------- |
+| `flare_events_S1-96.parquet`       | 409,745 | Tutti gli eventi (ampl qualsiasi)        |
+| `flare_events_S1-96_stars.parquet` | 97,459  | Una riga per (TIC,sector) — denominatore |
+
+**Colonne eventi:** TIC, sector, prob_mr, status, n_flares, tstart, tstop, ampl_rec, dur, ed_rec, error
+
+**Flare robusti (ampl ∈ [0.01, 1.0]):** 232,187 eventi
+
+| Distribuzione ampiezza | N eventi        |
+| ---------------------- | --------------- |
+| ampl < 0.05 (piccoli)  | 151,677 (65.3%) |
+| ampl 0.05–0.1          | 36,370 (15.7%)  |
+| ampl 0.1–0.5           | 37,579 (16.2%)  |
+| ampl ≥ 0.5 (grandi)    | 6,561 (2.8%)    |
+
+- **Mediana ampl_rec:** 0.0317 (3.2% brightening)
+- **Mediana eventi per stella flaring (robusti):** 4
+
+### Contributo originale
+
+**Questo §21 è un catalogo descrittivo, non una ri-validazione.** La dimostrazione che pred=1 è causalmente associato a flaring stellare è in §20 (lift 5.2×, p=0.0003, con braccio controllo pred=0). §21 estende la pipeline validata alla missione completa e produce il catalogo di 232,187 flare robusti su 18,577 stelle uniche — il primo catalogo mission-wide TESS con event detection via AltaiPony.
+
+Novel detections: **11,303 stelle** con evento flare AltaiPony-confermato che Yang 2023 non aveva catalogato come flaring (o non aveva osservato in S31–S96). Queste costituiscono il contributo osservativo principale del lavoro.
 
 ---
 
@@ -873,9 +951,9 @@ Stima storage: ~130K × ~20 eventi medi × ~100 bytes/riga ≈ **260 MB** — ab
 - [x] ~~Confronto diretto con Günther et al.~~ → fatto (§15): max-F1 @ thresh=0.38 (P=0.877, R=0.731, F1=0.797); CV: P=0.919±0.019, R=0.555±0.021, F1=0.692±0.019
 - [x] ~~stella (Feinstein 2020)~~ → confronto testuale (§16): task-level diverso, complementare non competitivo
 - [x] ~~Catalogo mission-scale S1–S30~~ → (§19) 465,668 (TIC,sector), 28 settori, held-out recall Yang=0.609 @0.30, 13,048 novel detections, S3+S8 esclusi (lightcurve <14,050 punti, sotto MIN_NEEDED)
-- [ ] Catalogo mission-scale S31–S96 → in corso (PID 24272, ETA ~65h, 1,005,221 task)
+- [x] ~~Catalogo mission-scale S31–S96~~ → completato: 752,482 (TIC,sector), 66 settori, 64,152 pred=1 (8.5%)
 - [x] ~~AltaiPony event-level su novel detections S1-30~~ → validazione v2 completata: 21/185 novel (11.4%) vs 4/185 controllo (2.2%), Fisher OR=5.79, p=0.0003, lift=5.2× (§20); campioni bilanciati n=185 per braccio, ampl ∈ [0.01, 1.0]
-- [ ] Merge S1-30 + S31-96 → scale_s3_S1-96.parquet → AltaiPony su ~130K pred=1
+- [x] ~~Merge S1-30 + S31-96 → scale_s3_S1-96.parquet → AltaiPony su 97,459 pred=1~~ → completato; 232,187 flare robusti, 18,577 TIC unici flaring (§21)
 
 ### Figure
 

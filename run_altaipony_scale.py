@@ -245,9 +245,17 @@ def main():
     _log(f"Stars saved: {stars_path}  ({len(star_df):,} rows — denominator for rates)")
 
     # Separate status rows from event rows
+    # NOTE: avoid DataFrame.dropna() — triggers numpy.rec.recarray bug in altaipony venv
     has_tstart = "tstart" in events.columns
     if has_tstart:
-        event_df = events.dropna(subset=["tstart"])
+        tstart_vals = pd.array(events["tstart"].values, dtype=object)
+        tstart_mask = pd.Series(
+            [
+                v is not None and not (isinstance(v, float) and np.isnan(v))
+                for v in tstart_vals
+            ]
+        )
+        event_df = events[tstart_mask.values].copy()
         robust = event_df[
             (event_df.ampl_rec >= AMPL_MIN) & (event_df.ampl_rec <= AMPL_MAX)
         ]
