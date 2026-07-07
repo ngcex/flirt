@@ -86,12 +86,25 @@ catalogues --- surveys
 \label{sec:intro}
 
 Stellar flares are impulsive releases of magnetic energy that ionize
-plasma, drive coronal mass ejections, and can profoundly affect the
-habitability of orbiting planets \citep{gunther2020}.
+plasma, accelerate particles, and drive coronal mass ejections.
+Their cumulative UV and XUV flux can erode planetary atmospheres and
+profoundly affect the habitability of orbiting planets, particularly in
+the habitable zones of M dwarfs where flare rates are high
+\citep{tilley2019,gunther2020}.
+Characterising the flare frequency distribution (FFD) across stellar type
+and age is therefore a key objective of modern time-domain astrophysics
+\citep{davenport2016,hawley2014}.
+
 The Transiting Exoplanet Survey Satellite \citep[TESS;][]{ricker2015}
 provides 2-minute cadence photometry for $\sim$200,000 stars per sector,
 making it an unprecedented resource for statistical flare studies across
 the Hertzsprung--Russell diagram.
+The first all-sky, multi-sector flare surveys became possible only with
+TESS \citep{walkowicz2011,davenport2016}, and the volume of data now
+available --- over 1.2 million (TIC, sector) pairs through S96 ---
+demands automated, scalable detection methods.
+
+\subsection*{Existing TESS flare catalogues}
 
 Several catalogues have exploited TESS data for flare detection.
 \citet{gunther2020} identified 1,228 flaring stars in S1--S2 using a
@@ -103,6 +116,37 @@ subsequent ML work.
 $>$140,000 flares).
 Most recently, \citet{seli2025} characterised flare morphology across the
 main sequence for 14,408 stars from 58,406 light curves in S1--S69.
+
+\subsection*{Machine learning for stellar flare detection}
+
+Machine learning has increasingly been applied to flare and transient
+detection in time-domain astronomy
+\citep{mahabal2019}.
+For stellar flares specifically, \citet{vida2018} introduced FLATW'RM,
+a RANSAC-based method for automated flare detection in Kepler light curves.
+\citet{feinstein2020joss,feinstein2020} developed \textsc{stella}, a
+one-dimensional convolutional neural network (CNN) trained on TESS
+2-minute cadence data to identify individual flare events.
+While CNNs excel at detecting individual high-amplitude events,
+they require large labelled training sets and are computationally expensive
+to apply at mission-wide scale ($>$10$^6$ light curves).
+
+For general time-series classification, the dominant paradigm has shifted
+toward fast convolutional transforms.
+\citet{dempster2020rocket} introduced ROCKET, which classifies time series
+by convolving with large numbers of random kernels and computing summary
+statistics; \minirocket{} \citep{dempster2020} is a near-deterministic
+refinement that is two orders of magnitude faster while matching ROCKET
+accuracy.
+Deep-learning alternatives such as InceptionTime \citep{fawaz2020inception}
+and ensemble methods such as HIVE-COTE \citep{middlehurst2021hivecote}
+achieve state-of-the-art accuracy on benchmark datasets but require
+substantially greater computational resources.
+At the scale of the TESS archive, \minirocket{} offers the unique
+combination of near-state-of-the-art accuracy and tractable runtime
+on 1.2 million light curves without GPU hardware.
+
+\subsection*{This work}
 
 Despite this progress, three gaps remain.
 First, no published catalogue covers the extended mission beyond S69.
@@ -174,10 +218,24 @@ This yields 1,218,150 (TIC,~sector) pairs from 86 sectors.
 
 \subsection{Architecture}
 
-\minirocket{} \citep{dempster2020} transforms each light curve into
-9,996 features by convolving with 10,000 random kernels and computing
-the proportion of positive values (PPV) for each kernel--dilation
-combination.
+\minirocket{} \citep{dempster2020} is a near-deterministic refinement
+of the ROCKET transform \citep{dempster2020rocket}.
+Both methods classify time series by convolving the input with large
+numbers of random kernels at multiple dilations and computing the
+proportion of positive values (PPV) for each kernel--dilation combination
+as a feature.
+\minirocket{} restricts the kernel set to a near-deterministic subset
+of 10,000 kernels, yielding 9,996 features per light curve while
+being approximately two orders of magnitude faster than the original
+ROCKET and matching its accuracy on standard benchmarks
+\citep{dempster2020rocket}.
+Compared to deep-learning alternatives such as InceptionTime
+\citep{fawaz2020inception} or ensemble methods such as HIVE-COTE
+\citep{middlehurst2021hivecote}, \minirocket{} requires no GPU hardware
+and completes the feature transform for our full training set in under
+two minutes on a single CPU core, making it practical at mission-wide
+scale.
+
 The transform is fitted once on the training set (seed $= 42$) and applied
 without modification to all other sets.
 A Random Forest classifier \citep[RF;][]{breiman2001} with 500 trees,
@@ -678,6 +736,18 @@ This framing does not undermine the scientific utility of our results:
 the FFD slope is preserved to $<0.2\%$ (\S\ref{sec:classifier}),
 and the controlled OOD test demonstrates genuine generalisation beyond the
 training distribution.
+
+Compared to the \textsc{stella} CNN \citep{feinstein2020joss,feinstein2020},
+which classifies individual 1-hour windows around candidate events,
+our approach operates on full-sector light curves and uses the cumulative
+temporal pattern across multiple flares as a classification signal.
+The two approaches are complementary: \textsc{stella} is designed for
+event-level detection with high recall on individual flares, while
+\minirocket{} triages at the star-sector level and then delegates
+event detection to \flarelc{}.
+The FLATW'RM method of \citet{vida2018} is similarly event-oriented;
+neither it nor \textsc{stella} has been applied at the scale of the full
+TESS extended mission.
 
 \subsection{The incomplete pred\,$=0$ census}
 
