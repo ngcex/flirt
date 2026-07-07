@@ -927,11 +927,31 @@ Le rate mission-wide per bin ≥0.3 sono dentro o vicino alle CI di §20 (campio
 - **Mediana ampl_rec:** 0.0317 (3.2% brightening)
 - **Mediana eventi per stella flaring (robusti):** 4
 
+### Purezza del catalogo
+
+Il §20 ha misurato il false-positive rate della pipeline AltaiPony su 185 stelle pred=0 (Yang=No, stessa pipeline canonica): **4/185 = 2.2% [CI 0.8–5.4%]**. Questo è il tasso con cui la pipeline riporta un "flare robusto" su stelle che il classificatore identifica come non-flaring.
+
+**Implied catalog purity ≥ 97.8%** (lower bound; il 2.2% include anche i falsi negativi del classificatore — stelle genuinamente flaring finite in pred=0 — quindi la purity della pipeline AltaiPony su stelle veramente quiete è probabilmente maggiore).
+
+Il lift osservato nel catalogo (40.5% pred=1 vs 2.2% pred=0 = 18× grezzo, or corretto Fisher OR=5.79 nel campione §20) conferma che i "flare robusti" nel catalogo non sono rumore sistematico della pipeline ma segnali fisici reali nella maggior parte dei casi.
+
+**Nota:** il 65.3% degli eventi ha ampl<0.05 (small-flare regime). La purity del 97.8% si riferisce alla _detection di almeno un evento per stella_; la purity event-level per i flare piccoli è plausibilmente più bassa — stimabile con injection-recovery separato (v. §12 per il framework).
+
 ### Contributo originale
 
-**Questo §21 è un catalogo descrittivo, non una ri-validazione.** La dimostrazione che pred=1 è causalmente associato a flaring stellare è in §20 (lift 5.2×, p=0.0003, con braccio controllo pred=0). §21 estende la pipeline validata alla missione completa e produce il catalogo di 232,187 flare robusti su 18,577 stelle uniche — il primo catalogo mission-wide TESS con event detection via AltaiPony.
+**Questo §21 è un catalogo descrittivo, non una ri-validazione.** La dimostrazione che pred=1 è causalmente associato a flaring stellare è in §20 (lift 5.2×, p=0.0003, con braccio controllo pred=0). §21 estende la pipeline validata alla missione completa e produce il catalogo di 232,187 flare robusti su 18,577 stelle uniche.
 
-Novel detections: **11,303 stelle** con evento flare AltaiPony-confermato che Yang 2023 non aveva catalogato come flaring (o non aveva osservato in S31–S96). Queste costituiscono il contributo osservativo principale del lavoro.
+**Novel detections — due componenti distinte (total 11,303):**
+
+| Componente                         | N TIC     | Descrizione                                                                                          |
+| ---------------------------------- | --------- | ---------------------------------------------------------------------------------------------------- |
+| S1–S30, Yang-observed, non-flagged | **2,099** | TIC in Yang table2 come non-Flare, settore ≤30, con flare AltaiPony-confermato → _discovery vs Yang_ |
+| S31–S96, fuori footprint Yang      | **9,204** | Settori non coperti da Yang 2023 → _survey extension_                                                |
+| S1–S30, non in Yang table          | 0         | Yang ha osservato tutti i nostri pred=1 S1-30                                                        |
+
+**Il claim difendibile "scoperta vs Yang" è 2,099 TIC** — stelle che Yang ha osservato, non ha catalogato come flaring, e per cui AltaiPony conferma ≥1 flare robusto. Il restante 9,204 è contributo di survey extension (settori S31–S96 non coperti da Yang).
+
+Entrambe le componenti sono scientificamente rilevanti; vanno presentate separatamente nel testo del paper.
 
 ---
 
