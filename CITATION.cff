@@ -9,8 +9,8 @@ abstract: >
   event-level detection. Produces 232,187 robust flare events from 11,303
   flaring stars across 97,459 surveyed targets.
 authors:
-  - family-names: Cesare
-    given-names: "N. G."
+  - family-names: Scalia
+    given-names: Cesare
     email: scalia.cesare@gmail.com
     affiliation: >
       Gruppo Astrofili Catanesi "Guido Ruggieri",
@@ -26,8 +26,8 @@ preferred-citation:
     a mission-wide TESS stellar flare pipeline and catalogue
     across 96 sectors
   authors:
-    - family-names: Cesare
-      given-names: "N. G."
+    - family-names: Scalia
+      given-names: Cesare
       affiliation: >
         Gruppo Astrofili Catanesi "Guido Ruggieri", Catania, Italy
   journal: "Monthly Notices of the Royal Astronomical Society"

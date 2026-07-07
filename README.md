@@ -3,7 +3,7 @@
 Mission-wide stellar flare pipeline for TESS Sectors 1–96:
 MiniRocket (ROCKET family) + Random Forest triage → AltaiPony event detection.
 
-**Paper:** _FLIRT: Flare Identification via Rocket Transform — a mission-wide TESS stellar flare pipeline and catalogue across 96 sectors_ [DRAFT] — N. G. Cesare (Gruppo Astrofili Catanesi "Guido Ruggieri", Catania, Italy) — submitted to MNRAS.
+**Paper:** _FLIRT: Flare Identification via Rocket Transform — a mission-wide TESS stellar flare pipeline and catalogue across 96 sectors_ [DRAFT] — C. Scalia (Gruppo Astrofili Catanesi "Guido Ruggieri", Catania, Italy) — submitted to MNRAS.
 
 **Catalogue:** `data/processed/flare_events_S1-96.parquet` (232,187 robust flare events,
 97,459 denominator stars)
@@ -117,7 +117,7 @@ If you use this catalogue or code, please cite:
 
 ```bibtex
 @article{cesare2025flirt,
-  author  = {Cesare, N. G.},
+  author  = {Scalia, C.},
   title   = {{FLIRT}: Flare Identification via Rocket Transform ---
              a mission-wide {TESS} stellar flare pipeline and catalogue
              across 96 sectors},
