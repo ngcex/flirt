@@ -1,10 +1,9 @@
-# TESS MiniRocket Flare Catalogue
+# TESS ROCKET-based Flare Catalogue [DRAFT]
 
 Mission-wide stellar flare detection across TESS Sectors 1–96 using
-MiniRocket + Random Forest on 2-minute cadence SPOC light curves.
+MiniRocket (ROCKET family) + Random Forest on 2-minute cadence SPOC light curves.
 
-**Paper:** _A MiniRocket Classifier for Stellar Flares in TESS: 11,303 Flaring Stars
-across 96 Sectors_ — submitted to MNRAS.
+**Paper:** _A ROCKET-based classifier for stellar flares in TESS: 11,303 flaring stars across 96 sectors_ [DRAFT] — N. G. Cesare (Gruppo Astrofili Catanesi) — submitted to MNRAS.
 
 **Catalogue:** `data/processed/flare_events_S1-96.parquet` (232,187 robust flare events,
 97,459 denominator stars)
